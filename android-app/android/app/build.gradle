@@ -34,9 +34,9 @@ android {
         applicationId "com.halfgridgames.marblemayhem"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Bump versionCode by 1 for every upload to Google Play; versionName is what users see.
-        versionCode 23
-        versionName "1.0.16"
+        // Bump versionCode 24by 1 for every upload to Google Play; versionName is what users see.
+        versionCode 24
+        versionName "1.0.18"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
