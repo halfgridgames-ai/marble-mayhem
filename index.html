@@ -557,6 +557,9 @@ button.ccount { color: var(--ink); cursor: pointer; }
 .shopbanner.slim b { font-size: 17px; }
 .shopbanner.slim small { font-size: 12px; }
 .shopbanner.slim .cta { padding: 6px 12px; }
+.shopbanner.dailyrace { border-color: rgba(57,245,255,0.55); background: linear-gradient(120deg, #0d5f86 0%, #1b86c9 50%, #23a97c 100%); }
+.shopbanner.dailyrace small { color: #d9fbff; }
+.shopbanner.dailyrace .cta { background: #39f5ff; color: #062a3a; box-shadow: 0 3px 0 #1b86a0; }
 .modes2 { display: flex; flex-direction: column; gap: 9px; }
 .gpticket { position: relative; display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; min-height: 112px; padding: 12px 14px; border-radius: 18px; border: 2px solid var(--gold); color: var(--ink); overflow: hidden;
   background: linear-gradient(110deg, rgba(12,18,41,0.94) 0 48%, rgba(60,40,8,0.85)), radial-gradient(circle at 85% 40%, #ffd23f, #b3701a); box-shadow: 0 5px 0 #b3701a, 0 10px 20px rgba(0,0,0,0.35); }
@@ -759,6 +762,7 @@ HGSplash.show();
       <h1 class="mtitle">Marble Mayhem<small class="subtitle">Downhill Dash</small></h1>
       <button class="showcase" id="homeMine" aria-label="Change marble"></button>
       <button class="shopbanner slim" id="menuShop"></button>
+      <button class="shopbanner slim dailyrace" id="menuDaily" hidden></button>
       <div class="modes2" role="group" aria-label="Game mode">
         <button class="gpticket" id="tabGP"></button>
         <div class="minis">
@@ -3216,6 +3220,34 @@ function mission(k, n = 1) {
   });
   if (changed) store.set('missions', s);
 }
+// Daily Race: one course and one twist a day, the same for everyone. The first finish each day pays a bonus.
+const DR_TWISTS = [
+  { id: 'bananas', name: 'Banana Bonanza', icon: '🍌', w: { banana: 3, bananas: 4 } },
+  { id: 'rockets', name: 'Rocket Rush', icon: '🚀', w: { rocket: 3, magnet: 1 } },
+  { id: 'bees', name: 'Bee Swarm', icon: '🐝', w: { bee: 1 } },
+  { id: 'mega', name: 'Mega Mayhem', icon: '💥', w: { mega: 2, shock: 1 } },
+  { id: 'coins', name: 'Coin Rush', icon: '🪙', coin: 2 },
+];
+const DR_PAY = [200, 140, 100], DR_FINISH = 40;
+const dayStr = (n = 0) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+function dailyRaceDef(day = today()) {
+  const r = rng(parseInt(day.replace(/-/g, ''), 10) * 7919);
+  const pool = TRACKS.map((t, i) => i).filter(i => !TRACKS[i].arena && !TRACKS[i].random);
+  return { day, track: pool[Math.floor(r() * pool.length)], twist: DR_TWISTS[Math.floor(r() * DR_TWISTS.length)] };
+}
+const dailyRaceDone = () => store.get('dailyRaceDay') === today();
+let dailyRun = null;
+function renderDailyRace() {
+  const el = $('menuDaily'); el.hidden = dailyRaceDone(); if (el.hidden) return;
+  const d = dailyRaceDef();
+  el.innerHTML = `<span class="big" aria-hidden="true">${d.twist.icon}</span><span class="tx"><b>Daily Race</b><small>${TRACKS[d.track].name} · ${d.twist.name}</small></span><span class="cta">Race</span><i class="badge"></i>`;
+}
+$('menuDaily').addEventListener('click', () => {
+  sfx.init(); sfx.ui(); const d = dailyRaceDef();
+  dailyRun = d; gp = null; mode = 'single'; selTrack = d.track;
+  trackEvent('daily_race_start', { track: TRACKS[d.track].id, twist: d.twist.id });
+  startRace();
+});
 // the home screen's Grand Prix ticket: the cup you're on and the trophies you've won so far
 function renderGpTicket() {
   const won = CUPS.filter(c => store.get('trophy-' + c.id)).length, c = CUPS[selCup] || CUPS[0];
@@ -3348,6 +3380,7 @@ function renderMenu() {
     $('homeMine').innerHTML = `${dotHtml(m, true)}<span class="nm">${m.name}<span>Change</span></span>`; }
   $('pickWallet').innerHTML = coinHtml(econ.coins);
   renderGpTicket();
+  renderDailyRace();
   renderMissions();
 }
 // the menu's shop banner leads with whatever is most tempting right now
@@ -3569,7 +3602,7 @@ $('trDone').addEventListener('click', () => {
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) careerGoTo(careerPage + (dx < 0 ? 1 : -1)); }, { passive: true }); }
 $('careerGo').addEventListener('click', () => {
   if (careerPage === CHAMP_PAGE || !cupOpen(careerPage)) return;
-  sfx.ui(); mode = 'gp'; selCup = CUPS.indexOf(CAREER[careerPage]); gp = null;
+  sfx.ui(); mode = 'gp'; selCup = CUPS.indexOf(CAREER[careerPage]); gp = null; dailyRun = null;
   careerFly = null; careerReturn = true; $('career').hidden = true; startRace();
 });
 // Grand Prix opens the career map
@@ -3620,6 +3653,14 @@ function onPlayerFinish() {
   const lines = [[`${ordinal(place)} place`, PLACE_PAY[place - 1]], ['Coins picked up', raceCoins]].concat(hitsLanded ? [[`Hits landed (${hitsLanded})`, hitCoins]] : []);
   if (!me.respawns) lines.push(['Clean run, no falls', 20]);
   if (me.newBest) lines.push(['New best time', 30]);
+  if (dailyRun) {
+    if (dailyRun.twist.coin) lines.push([`${dailyRun.twist.name}: coins doubled`, lines.reduce((a, l) => a + l[1], 0)]);
+    if (!dailyRaceDone()) {
+      lines.push([place <= 3 ? `Daily Race podium bonus` : 'Daily Race finished', place <= 3 ? DR_PAY[place - 1] : DR_FINISH]);
+      store.set('dailyRaceDay', today()); store.set('dailyRaces', (store.get('dailyRaces') || 0) + 1);
+      trackEvent('daily_race_end', { track: track.def.id, twist: dailyRun.twist.id, place });
+    }
+  }
   const total = Math.round(lines.reduce((a, l) => a + l[1], 0) * mul);
   econ.coins += total; econ.save();
   me.payout = { lines, mul, total };
@@ -3661,7 +3702,7 @@ function renderResults() {
     $('rCupTitle').textContent = `${gp.cup.name} standings after race ${gp.race + 1} of 4`;
     $('rCupList').innerHTML = gpTable(add).map((r, k) => `<li class="${r.m.player ? 'me' : ''}"><span class="pl">${k + 1}</span><i style="background:${dotBg(r.m.def)}"></i><span>${r.m.def.name}${r.m.player ? ' (you)' : ''}</span><span>${r.pts} pts <span class="sub">+${add[r.m.def.id]}</span></span></li>`).join('');
   }
-  $('rSub').innerHTML = `${gp ? gp.cup.name + ' · race ' + (gp.race + 1) + ' of 4 · ' : ''}${track.def.name} · ${track.arena ? 'you survived' : 'your time'} ${fmt(me.finishTime)}${me.newBest ? ` · <span class="best">${track.arena ? 'longest yet' : 'new best'}</span>` : ''}`;
+  $('rSub').innerHTML = `${dailyRun ? `Daily Race · ${dailyRun.twist.name} · ` : ''}${gp ? gp.cup.name + ' · race ' + (gp.race + 1) + ' of 4 · ' : ''}${track.def.name} · ${track.arena ? 'you survived' : 'your time'} ${fmt(me.finishTime)}${me.newBest ? ` · <span class="best">${track.arena ? 'longest yet' : 'new best'}</span>` : ''}`;
   const rest = marbles.filter(m => !m.finished).sort((a, b) => b.idx - a.idx);
   $('rBoard').hidden = !!(track.arena || track.def.randomFrom);
   if (!$('rBoard').hidden) { const bh = boardHtml(track.def, me.boardRank); if (bh !== renderResults.board) { $('rBoard').innerHTML = bh; renderResults.board = bh; } }
@@ -3683,7 +3724,7 @@ function renderResults() {
     <span>${m.def.name}${m.player ? ' (you)' : ''} ${m.respawns ? `<span class="sub">· ${m.respawns} fall${m.respawns > 1 ? 's' : ''}</span>` : ''}</span>
     <span>${m.finished ? (track.arena && m === finishOrder[finishOrder.length - 1] && !rest.length ? '<span class="best">last one rolling</span>' : fmt(m.finishTime)) : '<span class="sub">still rolling</span>'}</span></li>`).join('');
 }
-$('btnGo').addEventListener('click', () => { if (mode === 'online') { if (net && net.role === 'host') hostStart(); return; } startRace(); });
+$('btnGo').addEventListener('click', () => { dailyRun = null; if (mode === 'online') { if (net && net.role === 'host') hostStart(); return; } startRace(); });
 $('btnAgain').addEventListener('click', async () => {
   sfx.ui();
   await money.maybeInterstitial();
@@ -3721,7 +3762,7 @@ $('btnPodiumDone').addEventListener('click', () => {
   if (unlockedNow.length && $('trophyReveal').hidden) setTimeout(showUnlocks, 450);
 });
 $('btnShop2').addEventListener('click', () => { state = 'menu'; $('results').hidden = true; $('hud').hidden = true; openShop(); });
-$('btnMenu').addEventListener('click', async () => { await money.maybeInterstitial(); if (net) leaveRoom(''); gp = null; careerReturn = false; state = 'menu'; $('results').hidden = true; $('hud').hidden = true; $('menu').hidden = false; renderMenu(); finishOrder = []; createMarbles(); });
+$('btnMenu').addEventListener('click', async () => { await money.maybeInterstitial(); if (net) leaveRoom(''); gp = null; dailyRun = null; careerReturn = false; state = 'menu'; $('results').hidden = true; $('hud').hidden = true; $('menu').hidden = false; renderMenu(); finishOrder = []; createMarbles(); });
 
 let shopTab = 'featured';
 function openShop(tab) { $('menu').hidden = true; $('shop').hidden = false; $('shopMsg').textContent = ''; if (typeof tab === 'string') shopTab = tab; renderShop(); }
@@ -4454,12 +4495,13 @@ const REM_IDS = [101, 102, 103];
 function remAt(days) { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(18, 0, 0, 0); return d; }
 // isExactNotification: false: a day-ahead reminder needs no exact alarm. Left at the plugin's default (true),
 // every schedule() call on Android 12+ opened the system 'Alarms and reminders' screen.
+function drLine(n) { const d = dailyRaceDef(dayStr(n)); return `${TRACKS[d.track].name} ${d.twist.icon} ${d.twist.name}`; }
 function remList() {
   const ds = dailyState(), day = ds.claimed ? ds.streak % 7 + 1 : 1;
   return [
     { id: 101, title: 'Your daily reward is ready 🪙', body: `Day ${day} reward: ${DAILY[day - 1]} coins. ${day > 1 ? 'Keep your streak rolling!' : 'Roll in and grab it.'}`, schedule: { at: remAt(1) }, isExactNotification: false },
-    { id: 102, title: 'Your marble is gathering dust 🔮', body: 'A fresh shop deal and your daily coins are waiting. One quick race?', schedule: { at: remAt(3) }, isExactNotification: false },
-    { id: 103, title: 'The track misses you 🏁', body: 'Your best times are still there to beat. Come back for a quick race.', schedule: { at: remAt(7) }, isExactNotification: false },
+    { id: 102, title: `Today's Daily Race: ${drLine(3)}`, body: 'A new course and twist every day. Grab a podium for bonus coins!', schedule: { at: remAt(3) }, isExactNotification: false },
+    { id: 103, title: 'The track misses you 🏁', body: `Today's Daily Race is ${drLine(7)}. Your best times are still there to beat.`, schedule: { at: remAt(7) }, isExactNotification: false },
   ];
 }
 async function remSchedule(ask) {
@@ -5105,7 +5147,7 @@ function rollItem(m) {
   const place = raceOrder().indexOf(m) + 1;
   // scale the tiers to the field, so a 1v1 online race still has a leader and a chaser
   const scaled = Math.ceil(place * 8 / Math.max(2, marbles.length));
-  const w = track.arena ? ARENA_ITEMS : ITEM_TIERS.find(t => scaled <= t.upTo).w;
+  const w = track.arena ? ARENA_ITEMS : (dailyRun && dailyRun.twist.w) || ITEM_TIERS.find(t => scaled <= t.upTo).w;
   const keys = Object.keys(w);
   let r = Math.random() * keys.reduce((a, k) => a + w[k], 0);
   for (const k of keys) { r -= w[k]; if (r <= 0) return k; }
