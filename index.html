@@ -991,6 +991,7 @@ HGSplash.show({ onDone: function () { window.__splashDone = true; if (window.__a
       <h1>Settings</h1>
       <div class="setlist">
         <button class="ghost rate" id="sRate"><span class="ic" aria-hidden="true">★</span>Rate Marble Mayhem</button>
+        <button class="ghost" id="sBuzz" hidden><span class="ic" aria-hidden="true">📳</span><span id="sBuzzTxt">Vibration: on</span></button>
         <button class="ghost" id="sHand" hidden><span class="ic" aria-hidden="true">⇄</span><span id="sHandTxt">Controls: steer with right thumb</span></button>
         <button class="ghost" id="sAds" hidden><span class="ic" aria-hidden="true">🛡</span>Ad privacy choices</button>
         <button class="ghost" id="sPrivacy"><span class="ic" aria-hidden="true">🔒</span>Privacy policy</button>
@@ -3766,6 +3767,12 @@ function onPlayerFinish() {
   showBanner(place === 1 ? 'You win!' : ordinal(place) + '!', place <= 3 ? 3 : 2.2, place <= 3 ? 'win p' + place : '');
   sfx.finish(place <= 3); emit(me.p, place <= 3 ? 160 : 60, { rainbow: true, speed: 9, up: 0.8, life: 1.4, grav: 0.6 });
   if (place <= 3) startCelebration(me, place);
+  buzz(place <= 3 ? 'win' : 'medium');
+  if (photo && photo.on && !photo.called) {
+    photo.called = true; const gap = finishGap(me);
+    if (gap < 0.3) { toast(`Photo finish! ${gap.toFixed(2)} s in it!`); setTimeout(() => toast(''), 1800); }
+    trackEvent('photo_finish', { place, gap: Math.round(gap * 100) });
+  }
   setTimeout(() => money.startAds(), 1500);   // ads (and the consent form where the law needs one) start after the first race
   const key = 'best-' + track.def.id, best = store.get(key);
   me.newBest = !track.def.randomFrom && (!best || me.finishTime < best);
@@ -4680,7 +4687,7 @@ function startCelebration(m, place) {
   if (place === 1) { flash('#fff7d0', 0.35); sfx.fanfare(); }
 }
 function updateCelebration(rdt) {
-  if (!celeb) { slowMo = 1; return; }
+  if (!celeb) { if (photoT > 0) { photoT -= rdt; slowMo = 0.3; } else slowMo = 1; return; }
   const c = celeb; c.t += rdt;
   // 0.3x speed for the first second, easing back to normal; never online, where it would slow everyone
   slowMo = net && net.racing ? 1 : c.t < 0.9 ? 0.3 : Math.min(1, 0.3 + (c.t - 0.9) * 1.4);
@@ -4758,6 +4765,7 @@ bumpEl.addEventListener('pointerdown', e => { e.preventDefault(); bumpWanted = t
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bumpEl.addEventListener(ev, () => bumpEl.classList.remove('on'));
 function doBump(m) {
   if (state !== 'race' || m.out || m.finished || simTime < (m.bumpReadyAt || 0) || simTime - m.contactT > 0.15) return;
+  if (m.player) buzz('light');
   m.v.addScaledVector(track.arena ? arenaNormal(m.p) : track.S[m.idx].N, 4.2);
   const big = m.megaT > 0, reach = big ? 2.6 : 1.8;
   for (const o of marbles) {
@@ -5089,7 +5097,10 @@ function updateRings(dt) {
 let shake = 0, shakeT = 0;
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // camera shake: a short, smooth wobble of the view direction (applied after lookAt, so it never drifts the camera)
+let shakeSeen = 0;
 function applyShake(dt) {
+  if (shake > shakeSeen + 0.1 && state !== 'menu') buzz(shake >= 0.3 ? 'heavy' : 'medium');   // you got hit: feel it
+  shakeSeen = shake;
   if (shake < 0.003) { shake = 0; return; }
   shakeT += dt;
   const a = Math.min(shake, 0.4) * (calmMotion ? 0.025 : 0.075) * (1 - spiralCam * 0.5);
@@ -5751,6 +5762,7 @@ function update(dt) {
   clouds.position.set(camera.position.x * 0.9, track.box.max.y - 20, camera.position.z * 0.9);
   sun.position.copy(me.p).add(new V3(25, 50, 15));
   sun.target.position.copy(me.p);
+  raceMoments(me, dt);
   chalHud();
   clip.tick(me);
   // HUD
@@ -5793,6 +5805,93 @@ function update(dt) {
     }
   }
 }
+
+// ---------- race moments: photo finishes, a rare giant beach ball, and vibration ----------
+// These are the bits people clip and send: a slow-motion photo finish when the line comes with a rival
+// right beside you, and, about one race in 15, a giant beach ball that bowls through the pack.
+let photoT = 0, photo = null;
+const BIGBALL = { odds: 1 / 15, r: 2.5, speed: 1.18 };
+let bigBall = null;
+function finishGap(me) {
+  const k = finishOrder.indexOf(me), a = finishOrder[k - 1], b = finishOrder[k + 1];
+  let gap = a ? me.finishTime - a.finishTime : 9;
+  if (!b) { const near = marbles.filter(o => !o.finished && o !== me).reduce((best, o) => Math.max(best, o.idx), -1); if (near >= 0) gap = Math.min(gap, (track.finishIdx - near) * DS / Math.max(6, me.v.length())); }
+  else gap = Math.min(gap, b.finishTime - me.finishTime);
+  return gap;
+}
+function raceMoments(me, dt) {
+  if (simulating || state === 'menu' || track.arena) return;
+  if (state === 'countdown') {
+    if (bigBall && bigBall.mesh) { scene.remove(bigBall.mesh); bigBall = null; }
+    photo = { on: false }; photoT = 0; if (!bigBall && !(net && net.racing) && !gp && Math.random() < BIGBALL.odds * dt / 3.2) bigBall = { want: true }; return; }
+  // photo finish: you and a rival both a couple of metres from the line, side by side
+  if (state === 'race' && me && !me.finished && !(net && net.racing) && photo && !photo.on) {
+    const left = (track.finishIdx - me.idx) * DS;
+    if (left > 0 && left < 4.5) {
+      const rival = marbles.find(o => o !== me && !o.out && Math.abs(o.idx - me.idx) * DS < 1.6 && (!o.finished || raceTime - o.finishTime < 0.15));
+      if (rival) { photo.on = true; photo.ahead = finishOrder.length + (rival.idx > me.idx ? 2 : 1); photoT = 1.1; showBanner('PHOTO FINISH!', 1.2, 'win p2'); buzz('medium'); }
+    }
+  }
+  updateBigBall(me, dt);
+}
+// the giant beach ball: rolls down the middle of the track from behind the pack, faster than the marbles
+function updateBigBall(me, dt) {
+  const S = track.S;
+  if (bigBall && bigBall.want && state === 'race' && raceTime > 6) {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(BIGBALL.r, 28, 20), new THREE.MeshStandardMaterial({ map: beachTex(), roughness: 0.5 }));
+    mesh.castShadow = true; scene.add(mesh);
+    bigBall = { mesh, idx: Math.max(0, me.idx - 16 / DS), v: me.v.length(), spin: 0, told: false };
+    trackEvent('big_ball', { track: track.def.id });
+  }
+  if (bigBall && bigBall.mesh && !bigBall.told && bigBall.idx > me.idx - 9 / DS) { bigBall.told = true; showBanner('🏖️ BEACH BALL!', 1.6, ''); sfx.thwack(1); buzz('medium'); }
+  if (!bigBall || !bigBall.mesh) return;
+  const b = bigBall;
+  const lead = marbles.reduce((a, m) => Math.max(a, m.finished ? 0 : m.v.length()), 8);
+  b.v += (lead * BIGBALL.speed - b.v) * Math.min(1, dt * 1.5);
+  b.idx += b.v * dt / DS;
+  if (b.idx >= S.length - 2 || state === 'menu') { scene.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh.material.map.dispose(); b.mesh.material.dispose(); bigBall = null; return; }
+  const s = S[Math.floor(b.idx)];
+  b.mesh.position.copy(s.p).addScaledVector(s.N, BIGBALL.r);
+  b.spin += b.v * dt / BIGBALL.r; b.mesh.quaternion.setFromAxisAngle(s.B, b.spin);
+  for (const m of marbles) {
+    if (m.out || m.finished) continue;
+    const d = _rel.subVectors(m.p, b.mesh.position), dist = d.length(), reach = BIGBALL.r + R;
+    if (dist < reach && dist > 1e-3) {
+      d.multiplyScalar(1 / dist);
+      m.p.addScaledVector(d, reach - dist);
+      const into = m.v.dot(d); if (into < 0) m.v.addScaledVector(d, -into);
+      m.v.addScaledVector(d, 9).addScaledVector(s.N, 4);
+      hit(m, 'bumper', 1);
+    }
+  }
+}
+let beachTexC = null;
+function beachTex() {
+  if (beachTexC) return beachTexC;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  const cols = ['#ff4d4d', '#ffffff', '#ffd23f', '#ffffff', '#2f9be0', '#ffffff'];
+  cols.forEach((col, k) => { g.fillStyle = col; g.fillRect(k * 256 / cols.length, 0, 256 / cols.length + 1, 128); });
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 10); g.fillRect(0, 118, 256, 10);
+  beachTexC = new THREE.CanvasTexture(c); return beachTexC;
+}
+// vibration: the phone apps use @capacitor/haptics; the web uses navigator.vibrate where it exists. Settings can turn it off.
+const HAPTIC = () => (PLATFORM !== 'web' && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Haptics) || null;
+let buzzOn = store.get('buzz') ?? true, buzzLast = 0;
+function buzz(kind) {
+  if (!buzzOn || simulating) return;
+  const now = performance.now(); if (now - buzzLast < 90) return; buzzLast = now;
+  const H = HAPTIC();
+  try {
+    if (H) {
+      if (kind === 'win') H.notification({ type: 'SUCCESS' });
+      else H.impact({ style: kind === 'heavy' ? 'HEAVY' : kind === 'light' ? 'LIGHT' : 'MEDIUM' });
+    } else if (navigator.vibrate && coarse) navigator.vibrate(kind === 'heavy' ? 45 : kind === 'win' ? [30, 60, 30] : kind === 'light' ? 12 : 25);
+  } catch (e) {}
+}
+function syncBuzz() { $('sBuzzTxt').textContent = 'Vibration: ' + (buzzOn ? 'on' : 'off'); }
+$('sBuzz').hidden = !(coarse || HAPTIC());
+$('sBuzz').addEventListener('click', () => { sfx.ui(); buzzOn = !buzzOn; store.set('buzz', buzzOn); syncBuzz(); if (buzzOn) buzz('medium'); });
+syncBuzz();
 
 // ---------- Daily Race challenge: share your result, a friend races the same course from a link ----------
 // The link opens the web version (no install) straight into that day's Daily Race with your time to beat.
@@ -6182,7 +6281,7 @@ function updateWatchLabels() {
 }
 
 // headless test hook: run a full race with every marble on autopilot
-window.__dbg = { econ, clip, TRACKS, buildTrack, randomCourse, DS, live: () => ({ marbles, track, state, raceTime, chunks: trackChunks, me: marbles[playerIdx] }),
+window.__dbg = { econ, clip, BIGBALL, TRACKS, buildTrack, randomCourse, DS, live: () => ({ marbles, track, state, raceTime, chunks: trackChunks, me: marbles[playerIdx] }),
   items: { dropBanana, launchBee, beeTarget, useItem, raceOrder, giveItem, niceHit },
   career: { gp: () => gp, showPodium, store, page: () => careerPage, reveal: showTrophyReveal, CUPS, paused: () => pause3D } };
 window.__simRace = (ti, maxT = 150, seed) => {
