@@ -580,6 +580,11 @@ button.ccount { color: var(--ink); cursor: pointer; }
 .mini small { font-size: 11px; font-weight: 800; opacity: 0.92; line-height: 1.2; }
 .mini.m-single { --mc1: #ff9a3c; --mc2: #e2513a; } .mini.m-surv { --mc1: #c05cff; --mc2: #ff3d9a; } .mini.m-online { --mc1: #39c6ff; --mc2: #3a6cf0; }
 .gpticket:active, .mini:active { transform: translateY(2px); }
+.ghost.clipbtn:not([hidden]) { display: block; } .ghost.clipbtn { width: 100%; margin: 4px 0 8px; border-color: var(--gold); color: var(--gold); font-size: 17px; animation: clipin 0.5s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes clipin { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.clipnote { min-height: 0; margin: 4px 0 0; font-size: 13px; font-weight: 800; color: var(--mint); }
+.clipnote:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .ghost.clipbtn { animation: none; } }
 /* party row on the home screen: Name Race and Back a marble */
 .partyrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .pbtn { position: relative; border: 0; border-radius: 14px; padding: 8px 10px 8px 44px; min-height: 52px; text-align: left; color: #fff; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 4px 0 rgba(0,0,0,0.28); background: linear-gradient(150deg, var(--mc1), var(--mc2)); overflow: hidden; }
@@ -1029,6 +1034,8 @@ HGSplash.show({ onDone: function () { window.__splashDone = true; if (window.__a
     <div class="card results">
       <h1 id="rTitle">Finished!</h1>
       <p class="tag" id="rSub"></p>
+      <button class="ghost clipbtn" id="rClip" hidden>🎬 Share clip</button>
+      <p class="clipnote" id="rClipNote" role="status"></p>
       <div class="earn" id="rEarn"></div>
       <div class="rateask" id="rRate" hidden><span>Enjoying Marble Mayhem? <span class="stars">★★★★★</span></span><button class="ghost small" id="rRateYes">Rate it</button><button class="ghost small" id="rRateNo">Not now</button></div>
       <ol id="rList"></ol>
@@ -3725,6 +3732,7 @@ function startRace() {
   beginCountdown();
 }
 function beginCountdown() {
+  clip.reset();
   if (gateMesh) gateMesh.position.copy(gateMesh.userData.base);
   if (track.arena) resetArena(track);
   for (const b of track.boxes) b.back = track.arena ? ARENA.dropStart : 0;   // the clock restarts, so boxes must too
@@ -5140,6 +5148,11 @@ const sfx = (() => {
     init, prefs, tone, burst,
     duck(on) { ducked = on; apply(); },   // silence the game while a video ad plays
     get ctx() { return ctx; }, get musicBus() { return musicGain; },
+    tapStream() {   // the game's own sound as a stream, so a race clip carries it
+      if (!ctx || !ctx.createMediaStreamDestination) return null;
+      if (!this._tap) { this._tap = ctx.createMediaStreamDestination(); master.connect(this._tap); }
+      return this._tap.stream;
+    },
     setMusic(on) { prefs.music = on; store.set('music', on); if (musicGain) musicGain.gain.setTargetAtTime(on ? 0.34 : 0, ctx.currentTime, 0.2); },
     setSound(on) { prefs.sound = on; store.set('sound', on); if (sfxGain) sfxGain.gain.setTargetAtTime(on ? 0.8 : 0, ctx.currentTime, 0.05); },
     roll(speed, contact) { if (!roll) return; const t = ctx.currentTime; roll.g.gain.setTargetAtTime(contact ? clamp(speed / 30, 0, 1) * 0.2 : 0, t, 0.05); roll.bp.frequency.setTargetAtTime(220 + speed * 22, t, 0.1); },
@@ -5525,6 +5538,7 @@ function frame(now) {
   if (track) { updateCelebration(dt); update(dt * slowMo); }
   if (window.__cam) window.__cam(camera, track);   // test hook: preview shots pick their own camera
   if (!pause3D) renderer.render(scene, camera);
+  if (clip.rec) clip.draw();   // straight after the render, while the picture is still in the canvas
   requestAnimationFrame(frame);
 }
 function update(dt) {
@@ -5692,6 +5706,7 @@ function update(dt) {
   clouds.position.set(camera.position.x * 0.9, track.box.max.y - 20, camera.position.z * 0.9);
   sun.position.copy(me.p).add(new V3(25, 50, 15));
   sun.target.position.copy(me.p);
+  clip.tick(me);
   // HUD
   $('hud').classList.toggle('over', state === 'done');
   if (state !== 'menu') {
@@ -5733,6 +5748,126 @@ function update(dt) {
   }
 }
 
+// ---------- race clips: the finish, saved as a short video to share ----------
+// Recording starts by itself about 7 seconds before the followed marble reaches the line and stops 3.5 seconds
+// after it crosses, so only the finish is ever encoded (cheap on phones). Each frame of the 3D view is copied onto
+// a small portrait canvas with the game name, a caption and the store line, and that canvas is what gets recorded.
+// Where a phone can't record video, a picture of the finish is offered instead. Nothing is uploaded: the file only
+// leaves the phone if the player picks an app in the share menu.
+const clip = {
+  rec: null, chunks: [], blob: null, ext: 'mp4', still: null, caption: '', started: 0, lastDraw: 0, done: false, failed: false,
+  cv: null, g: null,
+  mime() {
+    if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) return null;
+    for (const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'])
+      try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
+    return null;
+  },
+  reset() {
+    if (this.rec) { try { this.rec.onstop = null; this.rec.stop(); } catch (e) {} }
+    this.rec = null; this.chunks = []; this.blob = null; this.still = null; this.caption = ''; this.done = false;
+    const b = $('rClip'); if (b) { b.hidden = true; b.textContent = '🎬 Share clip'; } const n = $('rClipNote'); if (n) n.textContent = '';
+  },
+  surface() {
+    const land = innerWidth > innerHeight;
+    const w = land ? 960 : 540, h = land ? 540 : 960;
+    if (!this.cv || this.cv.width !== w) { this.cv = document.createElement('canvas'); this.cv.width = w; this.cv.height = h; this.g = this.cv.getContext('2d'); }
+    return this.cv;
+  },
+  draw(force) {
+    const now = performance.now(); if (!force && now - this.lastDraw < 30) return; this.lastDraw = now;
+    const cv = this.surface(), g = this.g, W = cv.width, H = cv.height, src = renderer.domElement;
+    const k = Math.max(W / src.width, H / src.height), dw = src.width * k, dh = src.height * k;
+    g.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    const disp = getComputedStyle(document.documentElement).getPropertyValue('--display') || 'sans-serif';
+    // game name, top left
+    g.font = `400 ${Math.round(W * 0.06)}px ${disp}`; g.textBaseline = 'middle';
+    const t1 = 'Marble Mayhem', tw = g.measureText(t1).width, px = W * 0.035, py = H * 0.04;
+    g.fillStyle = 'rgba(10,14,34,0.62)'; this.pill(g, px, py, tw + W * 0.06, W * 0.1, W * 0.05); g.fill();
+    g.fillStyle = '#ffd23f'; g.fillText(t1, px + W * 0.03, py + W * 0.05);
+    // store line, bottom
+    g.font = `800 ${Math.round(W * 0.034)}px Nunito, system-ui, sans-serif`;
+    const t2 = 'Free on Google Play and the App Store', tw2 = g.measureText(t2).width;
+    g.fillStyle = 'rgba(10,14,34,0.62)'; this.pill(g, (W - tw2) / 2 - W * 0.04, H - H * 0.075, tw2 + W * 0.08, W * 0.075, W * 0.0375); g.fill();
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.fillText(t2, W / 2, H - H * 0.075 + W * 0.0375); g.textAlign = 'left';
+    // the finish caption, big in the middle
+    if (this.caption) {
+      g.font = `400 ${Math.round(W * 0.13)}px ${disp}`; g.textAlign = 'center';
+      g.lineWidth = W * 0.02; g.strokeStyle = 'rgba(40,20,0,0.85)'; g.strokeText(this.caption, W / 2, H * 0.3, W * 0.9);
+      g.fillStyle = '#ffd23f'; g.fillText(this.caption, W / 2, H * 0.3, W * 0.9); g.textAlign = 'left';
+    }
+  },
+  pill(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); },
+  start() {
+    const mime = this.mime(); if (!mime) return false;
+    try {
+      this.surface(); this.draw(true);
+      const stream = this.cv.captureStream(30);
+      const au = sfx.tapStream && sfx.tapStream();
+      if (au && /opus|mp4a|mp4$/.test(mime)) for (const t of au.getAudioTracks()) stream.addTrack(t);
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3500000 });
+      this.chunks = []; this.ext = /mp4/.test(mime) ? 'mp4' : 'webm';
+      rec.ondataavailable = e => { if (e.data && e.data.size) this.chunks.push(e.data); };
+      rec.onstop = () => {
+        if (this.rec !== rec) return;
+        this.rec = null;
+        const blob = new Blob(this.chunks, { type: mime.split(';')[0] }); this.chunks = [];
+        if (blob.size < 20000) return;
+        this.blob = blob; this.ready((performance.now() - this.started) / 1000);
+      };
+      rec.start(500); this.rec = rec; this.started = performance.now();
+      return true;
+    } catch (e) { this.failed = true; this.rec = null; return false; }
+  },
+  ready(secs) {
+    const b = $('rClip'); b.textContent = this.blob ? '🎬 Share clip' : '📸 Share picture'; b.hidden = false;
+    trackEvent('clip_ready', { kind: this.blob ? this.ext : 'png', secs: Math.round(secs || 0) });
+  },
+  // called every frame: starts near the line, captions the finish, stops after the celebration
+  tick(me) {
+    if (!me || simulating || track.arena || this.done || this.failed || state === 'menu' || state === 'countdown') return;
+    if (!this.rec && !me.finished && state === 'race') {
+      const left = (track.finishIdx - me.idx) * DS, v = Math.max(6, me.v.length());
+      if (left / v < 7 && left > 0) this.start();
+    }
+    if (me.finished && !this.caption) {
+      const place = finishOrder.indexOf(me) + 1;
+      this.caption = me.player ? (place === 1 ? 'WINNER!' : ordinal(place) + '!') : (place === 1 ? me.def.name + ' wins!' : me.def.name + ' ' + ordinal(place));
+    }
+    if (me.finished && raceTime > me.finishTime + 3.5) {
+      this.done = true;
+      if (this.rec) { try { this.rec.stop(); } catch (e) { this.rec = null; } }
+      else { this.draw(true); this.cv.toBlob(b => { if (b) { this.still = b; this.ready(0); } }, 'image/png'); }   // no video here: a picture of the finish instead
+    }
+  },
+  async share() {
+    const blob = this.blob || this.still; if (!blob) return;
+    const ext = this.blob ? this.ext : 'png', name = `marble-mayhem-${Date.now()}.${ext}`;
+    const text = 'Marble Mayhem: Downhill Dash 🏁 Free on Google Play and the App Store https://halfgridgames-ai.github.io/';
+    const P = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? Capacitor.Plugins : null;
+    const note = t => { $('rClipNote').textContent = t; };
+    trackEvent('share_tap', { what: this.blob ? 'clip' : 'picture' });
+    try {
+      if (P && P.Filesystem && P.Share) {
+        const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
+        const out = await P.Filesystem.writeFile({ path: name, data, directory: 'CACHE' });
+        await P.Share.share({ title: 'Marble Mayhem', text, files: [out.uri], dialogTitle: 'Share your clip' });
+        trackEvent('share_done', { what: this.blob ? 'clip' : 'picture' }); return;
+      }
+      const file = new File([blob], name, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text }); trackEvent('share_done', { what: this.blob ? 'clip' : 'picture' }); return;
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      note('Saved to your downloads.'); trackEvent('share_done', { what: 'download' });
+    } catch (e) {
+      if (e && (e.name === 'AbortError' || /cancel/i.test(e.message || ''))) return;
+      note("Couldn't share the clip. Try again.");
+    }
+  },
+};
+$('rClip').addEventListener('click', () => { sfx.ui(); clip.share(); });
 // ---------- watch modes: Name Race (let the marbles decide) and Back a marble ----------
 // Nobody steers: the computer drives every marble and the camera follows the one that matters.
 // Names typed for a Name Race stay on this device (saved locally for next time) and are never sent anywhere.
@@ -5939,7 +6074,7 @@ function updateWatchLabels() {
 }
 
 // headless test hook: run a full race with every marble on autopilot
-window.__dbg = { econ, TRACKS, buildTrack, randomCourse, DS, live: () => ({ marbles, track, state, raceTime, chunks: trackChunks, me: marbles[playerIdx] }),
+window.__dbg = { econ, clip, TRACKS, buildTrack, randomCourse, DS, live: () => ({ marbles, track, state, raceTime, chunks: trackChunks, me: marbles[playerIdx] }),
   items: { dropBanana, launchBee, beeTarget, useItem, raceOrder, giveItem, niceHit },
   career: { gp: () => gp, showPodium, store, page: () => careerPage, reveal: showTrophyReveal, CUPS, paused: () => pause3D } };
 window.__simRace = (ti, maxT = 150, seed) => {
