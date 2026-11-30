@@ -579,6 +579,23 @@ button.ccount { color: var(--ink); cursor: pointer; }
 .mini small { font-size: 11px; font-weight: 800; opacity: 0.92; line-height: 1.2; }
 .mini.m-single { --mc1: #ff9a3c; --mc2: #e2513a; } .mini.m-surv { --mc1: #c05cff; --mc2: #ff3d9a; } .mini.m-online { --mc1: #39c6ff; --mc2: #3a6cf0; }
 .gpticket:active, .mini:active { transform: translateY(2px); }
+/* world league */
+.worldbtn { border: 0; border-radius: 12px; padding: 7px 11px; background: rgba(57,198,255,0.16); border: 1px solid rgba(57,198,255,0.5); color: var(--ink); font-weight: 900; font-size: 14px; white-space: nowrap; }
+.lbcard h1 { margin-bottom: 2px; }
+.lbme { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; font-weight: 800; flex-wrap: wrap; }
+.lbme b { font-family: var(--display); font-weight: 400; font-size: 20px; }
+.lbtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: rgba(255,255,255,0.06); border-radius: 12px; padding: 4px; margin-bottom: 10px; }
+.lbtabs button { border: 0; border-radius: 9px; padding: 8px 0; background: none; color: var(--ink-dim); font-weight: 900; font-size: 13px; }
+.lbtabs button[aria-selected="true"] { background: linear-gradient(160deg, #ffd23f, #f2a200); color: #3a2300; }
+.lblist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; min-height: 120px; }
+.lblist li { display: grid; grid-template-columns: 2.6em 1.6em minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,0.04); font-weight: 800; font-size: 14px; }
+.lblist li.me { background: rgba(255,197,49,0.2); outline: 2px solid var(--gold); position: sticky; bottom: 0; }
+.lblist li .r { color: var(--ink-dim); text-align: right; font-variant-numeric: tabular-nums; }
+.lblist li .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lblist li .v { font-variant-numeric: tabular-nums; color: var(--gold); }
+.lbnote { font-size: 13px; color: var(--ink-dim); margin: 8px 0 0; }
+.rleague { margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: rgba(57,198,255,0.1); font-weight: 800; font-size: 14px; }
+.rleague:empty { display: none; }
 .mfoot { display: flex; gap: 8px; }
 .fbtn { flex: 1; position: relative; min-height: 42px; border-radius: 12px; background: rgba(12,18,41,0.85); border: 1px solid var(--line); color: var(--ink); font-weight: 900; font-size: 13px; white-space: nowrap; padding: 0 8px; }
 .fbtn b { color: var(--gold); }
@@ -758,7 +775,7 @@ HGSplash.show();
   <div class="overlay" id="menu" data-view="home">
     <!-- home: everything on one screen, the 3D course shows through behind it -->
     <div class="card mhome" id="menuHome">
-      <div class="mtop"><button class="walletbtn" id="menuWallet" aria-label="Coins. Open the shop to get more"></button><span class="sp"></span><span id="worldSlot"></span><button class="topshop" id="btnShop">Shop<i class="badge" id="shopDot" hidden></i></button><button class="ib" id="btnSettings" aria-label="Settings">⚙</button></div>
+      <div class="mtop"><button class="walletbtn" id="menuWallet" aria-label="Coins. Open the shop to get more"></button><span class="sp"></span><span id="worldSlot"><button class="worldbtn" id="btnWorld" hidden aria-label="World league">🌍 <span id="worldRank">League</span></button></span><button class="topshop" id="btnShop">Shop<i class="badge" id="shopDot" hidden></i></button><button class="ib" id="btnSettings" aria-label="Settings">⚙</button></div>
       <h1 class="mtitle">Marble Mayhem<small class="subtitle">Downhill Dash</small></h1>
       <button class="showcase" id="homeMine" aria-label="Change marble"></button>
       <button class="shopbanner slim" id="menuShop"></button>
@@ -853,6 +870,18 @@ HGSplash.show();
     </div>
   </div>
 
+  <div class="overlay" id="world" hidden>
+    <div class="card narrow lbcard" role="dialog" aria-labelledby="lbTitle">
+      <h1 id="lbTitle">🌍 World league</h1>
+      <div class="lbme"><span id="lbMe"></span><button class="ghost small" id="lbName">Change name</button></div>
+      <div class="lbtabs" role="tablist"><button role="tab" data-lb="week">This week</button><button role="tab" data-lb="all">All time</button><button role="tab" data-lb="rec">Course records</button></div>
+      <select class="field" id="lbCourse" aria-label="Course" hidden style="width:100%;margin-bottom:8px"></select>
+      <ol class="lblist" id="lbList"></ol>
+      <p class="lbnote" id="lbNote"></p>
+      <div class="row"><button class="go" id="lbDone">Done</button></div>
+    </div>
+  </div>
+
   <div class="overlay" id="daily" hidden>
     <div class="card">
       <h1>Daily reward</h1>
@@ -940,6 +969,7 @@ HGSplash.show();
       <h1 id="rTitle">Finished!</h1>
       <p class="tag" id="rSub"></p>
       <div class="earn" id="rEarn"></div>
+      <p class="rleague" id="rLeague"></p>
       <div class="rateask" id="rRate" hidden><span>Enjoying Marble Mayhem? <span class="stars">★★★★★</span></span><button class="ghost small" id="rRateYes">Rate it</button><button class="ghost small" id="rRateNo">Not now</button></div>
       <ol id="rList"></ol>
       <div class="board" id="rBoard" hidden></div>
@@ -3665,6 +3695,7 @@ function onPlayerFinish() {
   econ.coins += total; econ.save();
   me.payout = { lines, mul, total };
   me.askRate = rating.shouldAsk(place);
+  $('rLeague').textContent = ''; league.race(place, gp ? gp.cup.diff : track.src.diff, me);
   mission('race'); if (place <= 3) mission('podium'); if (place === 1) mission('win'); if (!me.respawns) mission('clean');
   if (gp) mission('gp'); if ((gp ? gp.cup.diff : track.src.diff) === 'Hard') mission('hard'); if (me.newBest && !track.def.randomFrom) mission('best');
   state = 'done'; resultsShownAt = raceTime + (place <= 3 ? 3 : 2.2);   // podium finishes get longer to celebrate
@@ -5620,8 +5651,165 @@ function update(dt) {
   }
 }
 
+// ---------- world league: weekly points, all-time points and course records for everyone ----------
+// Firebase (project "Half Grid Games") through its REST APIs: an anonymous sign-in gives each phone an id, and
+// Firestore holds one small row per player per board. Players get a made-up name from two word lists (no typing,
+// so nothing to moderate) and a flag from their phone's region. Points per race follow the Grand Prix table.
+// The security rules (in the PR) only let a player raise their own row by at most 25 points every 40 seconds.
+// With no apiKey set the league stays switched off and the globe button is hidden.
+const LB = { apiKey: '', projectId: 'half-grid-games-d15fb' };
+const LB_PRIZES = [[1, 2000], [2, 1000], [3, 500], [100, 150], [1000, 50]];
+const LB_ADJ = ['Zippy', 'Bouncy', 'Speedy', 'Giggly', 'Shiny', 'Wobbly', 'Mighty', 'Sneaky', 'Jolly', 'Turbo', 'Fuzzy', 'Lucky', 'Brave', 'Cosmic', 'Snappy', 'Sunny', 'Frosty', 'Dizzy', 'Swift', 'Plucky', 'Rapid', 'Rolling', 'Sparkly', 'Cheeky'];
+const LB_NOUN = ['Pickle', 'Comet', 'Otter', 'Rocket', 'Pebble', 'Panda', 'Noodle', 'Falcon', 'Biscuit', 'Gecko', 'Meteor', 'Muffin', 'Badger', 'Pretzel', 'Walrus', 'Tiger', 'Puffin', 'Marble', 'Dumpling', 'Llama', 'Koala', 'Thunder', 'Waffle', 'Hedgehog'];
+const league = {
+  on: !!LB.apiKey, auth: store.get('lbAuth'), tok: null, tokUntil: 0, pending: 0, lastWrite: store.get('lbLast') || 0, known: {}, tab: 'week', rank: null, timer: 0,
+  week(d = new Date()) {   // ISO week, Monday start, UTC
+    const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day); const y = t.getUTCFullYear(), w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7);
+    return `w${y}-${String(w).padStart(2, '0')}`;
+  },
+  name() {
+    let n = store.get('lbName');
+    if (!n) { n = LB_ADJ[Math.floor(Math.random() * LB_ADJ.length)] + ' ' + LB_NOUN[Math.floor(Math.random() * LB_NOUN.length)]; store.set('lbName', n); }
+    return n;
+  },
+  flag() {
+    try {
+      const reg = (navigator.language || '').split('-')[1];
+      if (reg && /^[A-Za-z]{2}$/.test(reg)) return String.fromCodePoint(...reg.toUpperCase().split('').map(c => 127397 + c.charCodeAt(0)));
+    } catch (e) {}
+    return '🌍';
+  },
+  base() { return `https://firestore.googleapis.com/v1/projects/${LB.projectId}/databases/(default)/documents`; },
+  async token() {
+    if (this.tok && Date.now() < this.tokUntil) return this.tok;
+    let r;
+    if (this.auth && this.auth.rt) {
+      r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${LB.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(this.auth.rt) });
+      if (r.ok) { const j = await r.json(); this.auth = { uid: j.user_id, rt: j.refresh_token }; this.tok = j.id_token; this.tokUntil = Date.now() + (j.expires_in - 120) * 1000; store.set('lbAuth', this.auth); return this.tok; }
+    }
+    r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${LB.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) });
+    if (!r.ok) throw new Error('auth ' + r.status);
+    const j = await r.json(); this.auth = { uid: j.localId, rt: j.refreshToken }; this.tok = j.idToken; this.tokUntil = Date.now() + (j.expiresIn - 120) * 1000;
+    store.set('lbAuth', this.auth); return this.tok;
+  },
+  async call(path, body, method = 'POST') {
+    const tok = await this.token();
+    const r = await fetch(this.base() + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('lb ' + r.status);
+    return r.json();
+  },
+  num(f) { return f ? +(f.integerValue ?? f.doubleValue ?? 0) : 0; },
+  async mine(col) {   // my current row on a board (points or time), cached
+    if (col in this.known) return this.known[col];
+    const d = await this.call(`/${col}/p/${this.auth.uid}`, null, 'GET');
+    this.known[col] = d ? { pts: this.num(d.fields.pts), t: this.num(d.fields.t) } : null;
+    return this.known[col];
+  },
+  // after each race: add points (sent in chunks of up to 25, at most every 41 s) and any new course record
+  race(place, diff, me) {
+    if (!this.on || watchMode()) return;
+    const pts = (GP_POINTS[place - 1] || 0) + (diff === 'Hard' ? 3 : 0) + (net && place === 1 ? 5 : 0);
+    this.pending += pts; this.lastGain = pts;
+    if (me.newBest && !track.def.randomFrom && !track.arena && !net) this.recordQ = { course: track.def.id, t: Math.round(me.finishTime * 100) / 100, marble: me.def.id };
+    this.flush(true);
+  },
+  async flush(show) {
+    clearTimeout(this.timer);
+    if (!this.on || (!this.pending && !this.recordQ)) return;
+    const wait = 41000 - (Date.now() - this.lastWrite);
+    if (wait > 0) { this.timer = setTimeout(() => this.flush(false), wait); if (show) this.showGain(); return; }
+    try {
+      await this.token();
+      const wk = 'lb/' + this.week(), writes = [], name = this.name(), flag = this.flag();
+      const send = Math.min(25, this.pending);
+      for (const col of send ? [wk, 'lb/all'] : []) {
+        const cur = await this.mine(col), total = (cur ? cur.pts : 0) + send;
+        writes.push({ update: { name: `projects/${LB.projectId}/databases/(default)/documents/${col}/p/${this.auth.uid}`, fields: { name: { stringValue: name }, flag: { stringValue: flag }, pts: { integerValue: String(total) } } }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] });
+        this.known[col] = { pts: total };
+      }
+      const rq = this.recordQ; this.recordQ = null;
+      if (rq) {
+        const col = 'rec/' + rq.course, cur = await this.mine(col);
+        if (!cur || rq.t < cur.t) {
+          writes.push({ update: { name: `projects/${LB.projectId}/databases/(default)/documents/${col}/p/${this.auth.uid}`, fields: { name: { stringValue: name }, flag: { stringValue: flag }, t: { doubleValue: rq.t }, marble: { stringValue: rq.marble } } }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] });
+          this.known[col] = { t: rq.t };
+        }
+      }
+      if (writes.length) await this.call(':commit', { writes });
+      this.pending -= send; this.lastWrite = Date.now(); store.set('lbLast', this.lastWrite);
+      trackEvent('lb_write', { pts: send });
+      if (this.known[wk]) this.rank = await this.rankOf(wk, this.known[wk].pts);
+      this.renderButton(); if (show) this.showGain();
+      if (this.pending) this.timer = setTimeout(() => this.flush(false), 41000);
+    } catch (e) { this.known = {}; this.timer = setTimeout(() => this.flush(false), 60000); }
+  },
+  showGain() {
+    const el = $('rLeague'); if (!el || $('results').hidden && !this.lastGain) return;
+    el.textContent = `🌍 World league: +${this.lastGain} pts${this.rank ? ` · #${this.rank.toLocaleString()} this week` : ''}`;
+  },
+  async rankOf(col, pts) {
+    const j = await this.call(`/${col}:runAggregationQuery`, { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'p' }], where: { fieldFilter: { field: { fieldPath: 'pts' }, op: 'GREATER_THAN', value: { integerValue: String(pts) } } } }, aggregations: [{ alias: 'n', count: {} }] } });
+    const n = j && j[0] && j[0].result && j[0].result.aggregateFields && j[0].result.aggregateFields.n;
+    return n ? this.num(n) + 1 : null;
+  },
+  async top(col, byTime) {
+    const j = await this.call(`/${col}:runQuery`, { structuredQuery: { from: [{ collectionId: 'p' }], orderBy: [{ field: { fieldPath: byTime ? 't' : 'pts' }, direction: byTime ? 'ASCENDING' : 'DESCENDING' }], limit: 50 } });
+    return (j || []).filter(r => r.document).map(r => ({ uid: r.document.name.split('/').pop(), name: r.document.fields.name.stringValue, flag: r.document.fields.flag.stringValue, v: this.num(r.document.fields[byTime ? 't' : 'pts']) }));
+  },
+  renderButton() { $('btnWorld').hidden = !this.on; $('worldRank').textContent = this.rank ? '#' + this.rank.toLocaleString() : 'League'; },
+  async open() {
+    $('world').hidden = false; trackEvent('lb_open', {});
+    $('lbMe').innerHTML = `${this.flag()} <b>${escLb(this.name())}</b>`;
+    await this.show();
+  },
+  async show() {
+    document.querySelectorAll('.lbtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.lb === this.tab)));
+    $('lbCourse').hidden = this.tab !== 'rec';
+    $('lbList').innerHTML = '<li><span></span><span></span><span class="n">Loading…</span><span></span></li>';
+    const col = this.tab === 'week' ? 'lb/' + this.week() : this.tab === 'all' ? 'lb/all' : 'rec/' + $('lbCourse').value;
+    try {
+      await this.token();
+      const rows = await this.top(col, this.tab === 'rec'), me = this.auth.uid;
+      let html = rows.map((r, k) => `<li class="${r.uid === me ? 'me' : ''}"><span class="r">${k + 1}</span><span>${escLb(r.flag)}</span><span class="n">${escLb(r.name)}${r.uid === me ? ' (you)' : ''}</span><span class="v">${this.tab === 'rec' ? fmt(r.v) : r.v.toLocaleString() + ' pts'}</span></li>`).join('');
+      if (!rows.some(r => r.uid === me) && this.tab !== 'rec') {
+        const mine = await this.mine(col);
+        if (mine) { const rk = await this.rankOf(col, mine.pts); html += `<li class="me"><span class="r">${rk ? rk.toLocaleString() : '–'}</span><span>${this.flag()}</span><span class="n">${escLb(this.name())} (you)</span><span class="v">${mine.pts.toLocaleString()} pts</span></li>`; }
+      }
+      $('lbList').innerHTML = html || '<li><span></span><span></span><span class="n">No one yet. Race to be first!</span><span></span></li>';
+      $('lbNote').textContent = this.tab === 'week' ? 'Points from every race (more for a podium, +3 on Hard, +5 for an online win). Resets every Monday. Weekly prizes: 1st 2,000 coins, 2nd 1,000, 3rd 500, top 100 get 150, top 1,000 get 50.' : this.tab === 'all' ? 'Every point you have ever earned.' : 'The 50 fastest times on this course.';
+    } catch (e) { $('lbList').innerHTML = '<li><span></span><span></span><span class="n">Couldn\'t reach the league. Check your connection.</span><span></span></li>'; }
+  },
+  // Monday: pay last week's prize once
+  async prize() {
+    const now = this.week(), last = store.get('lbSeason');
+    if (last === now) return; store.set('lbSeason', now);
+    if (!last || !this.auth) return;
+    try {
+      const mine = await this.mine('lb/' + last); if (!mine || !mine.pts) return;
+      const rk = await this.rankOf('lb/' + last, mine.pts); const pr = LB_PRIZES.find(([top]) => rk <= top); if (!pr) return;
+      econ.coins += pr[1]; econ.save(); renderMenu();
+      toast(`🌍 Last week you came #${rk}! +${pr[1].toLocaleString()} coins`); setTimeout(() => toast(''), 4000);
+      trackEvent('lb_prize', { rank: rk, coins: pr[1] });
+    } catch (e) {}
+  },
+};
+const escLb = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const watchMode = () => typeof watch !== 'undefined' && !!watch;   // the watch modes (separate PR) never score
+$('btnWorld').addEventListener('click', () => { sfx.init(); sfx.ui(); league.open(); });
+$('lbDone').addEventListener('click', () => { sfx.ui(); $('world').hidden = true; });
+document.querySelector('.lbtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.ui(); league.tab = b.dataset.lb; league.show(); });
+$('lbCourse').innerHTML = TRACKS.filter(t => !t.arena && !t.randomFrom).map(t => `<option value="${t.id}">${escLb(t.name)}</option>`).join('');
+$('lbCourse').addEventListener('change', () => league.show());
+$('lbName').addEventListener('click', () => {   // reroll the made-up name; it changes on the boards at the next race
+  sfx.ui(); store.set('lbName', null); $('lbMe').innerHTML = `${league.flag()} <b>${escLb(league.name())}</b>`;
+});
+league.renderButton();
+if (league.on) setTimeout(() => league.token().then(() => league.prize()).then(() => league.mine('lb/' + league.week())).then(m => m && league.rankOf('lb/' + league.week(), m.pts)).then(rk => { if (rk) { league.rank = rk; league.renderButton(); } }).catch(() => {}), 4000);
+
 // headless test hook: run a full race with every marble on autopilot
-window.__dbg = { econ, TRACKS, buildTrack, randomCourse, DS, live: () => ({ marbles, track, state, raceTime, chunks: trackChunks, me: marbles[playerIdx] }),
+window.__dbg = { econ, league, TRACKS, buildTrack, randomCourse, DS, live: () => ({ marbles, track, state, raceTime, chunks: trackChunks, me: marbles[playerIdx] }),
   items: { dropBanana, launchBee, beeTarget, useItem, raceOrder, giveItem, niceHit },
   career: { gp: () => gp, showPodium, store, page: () => careerPage, reveal: showTrophyReveal, CUPS, paused: () => pause3D } };
 window.__simRace = (ti, maxT = 150, seed) => {
