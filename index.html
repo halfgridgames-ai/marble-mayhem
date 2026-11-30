@@ -580,6 +580,18 @@ button.ccount { color: var(--ink); cursor: pointer; }
 .mini small { font-size: 11px; font-weight: 800; opacity: 0.92; line-height: 1.2; }
 .mini.m-single { --mc1: #ff9a3c; --mc2: #e2513a; } .mini.m-surv { --mc1: #c05cff; --mc2: #ff3d9a; } .mini.m-online { --mc1: #39c6ff; --mc2: #3a6cf0; }
 .gpticket:active, .mini:active { transform: translateY(2px); }
+/* Daily Race challenge: the friend's time to beat, and the share button */
+.chal { margin: 10px 0 6px; padding: 12px 14px; border-radius: 16px; background: rgba(57,198,255,0.1); border: 2px solid rgba(57,198,255,0.4); }
+.chal .cv { font-family: var(--display); font-size: 22px; line-height: 1.1; }
+.chal .cv.won { color: var(--mint); } .chal .cv.lost { color: #ffb36b; }
+.chal .sub { margin: 4px 0 8px; }
+.chal .row { margin-top: 6px; }
+.chal .cbtn { width: 100%; font-size: 17px; }
+.chal .stores { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.chal .stores a { flex: 1; min-width: 130px; text-align: center; text-decoration: none; background: #0b0f1e; color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 12px; padding: 9px 10px; font-weight: 800; font-size: 14px; }
+.chal .note { min-height: 1.2em; font-size: 13px; color: var(--mint); font-weight: 800; margin: 6px 0 0; }
+#hud .hchal { position: absolute; left: 50%; top: calc(var(--top) + 150px); transform: translateX(-50%); background: rgba(8,12,30,0.8); border: 2px solid rgba(57,198,255,0.6); border-radius: 14px; padding: 6px 14px; font-family: var(--display); font-size: 19px; white-space: nowrap; z-index: 3; }
+@media (max-width: 640px) { #hud .hchal { top: calc(var(--top) + 112px); font-size: 16px; } }
 .ghost.clipbtn:not([hidden]) { display: block; } .ghost.clipbtn { width: 100%; margin: 4px 0 8px; border-color: var(--gold); color: var(--gold); font-size: 17px; animation: clipin 0.5s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes clipin { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 .clipnote { min-height: 0; margin: 4px 0 0; font-size: 13px; font-weight: 800; color: var(--mint); }
@@ -791,6 +803,7 @@ HGSplash.show({ onDone: function () { window.__splashDone = true; if (window.__a
     <div class="toast" id="hToast" hidden></div>
     <div class="hitpop" id="hHit" hidden></div>
     <div class="mpop" id="hMission" hidden></div>
+    <div class="hchal" id="hChal" hidden></div>
     <div class="hwatch" id="hWatch" hidden></div>
     <div class="hint" id="hHint">Steer <kbd>←</kbd> <kbd>→</kbd> · Nudge <kbd>↑</kbd> · Brake <kbd>↓</kbd> · Bump <kbd>Space</kbd> · Item <kbd>E</kbd> · Camera <kbd>C</kbd></div>
     <div class="joyzone" id="joyZone" aria-hidden="true"></div>
@@ -1038,6 +1051,7 @@ HGSplash.show({ onDone: function () { window.__splashDone = true; if (window.__a
       <p class="clipnote" id="rClipNote" role="status"></p>
       <div class="earn" id="rEarn"></div>
       <div class="rateask" id="rRate" hidden><span>Enjoying Marble Mayhem? <span class="stars">★★★★★</span></span><button class="ghost small" id="rRateYes">Rate it</button><button class="ghost small" id="rRateNo">Not now</button></div>
+      <div class="chal" id="rChal" hidden></div>
       <ol id="rList"></ol>
       <div class="board" id="rBoard" hidden></div>
       <div id="rCup" hidden><div class="label" id="rCupTitle"></div><ol id="rCupList" class="cupl"></ol></div>
@@ -3760,7 +3774,7 @@ function onPlayerFinish() {
   if (me.newBest) lines.push(['New best time', 30]);
   if (dailyRun) {
     if (dailyRun.twist.coin) lines.push([`${dailyRun.twist.name}: coins doubled`, lines.reduce((a, l) => a + l[1], 0)]);
-    if (!dailyRaceDone()) {
+    if (!dailyRaceDone() && dailyRun.day === today()) {   // a friend's challenge from another day replays that course but pays no daily bonus
       lines.push([place <= 3 ? `Daily Race podium bonus` : 'Daily Race finished', place <= 3 ? DR_PAY[place - 1] : DR_FINISH]);
       store.set('dailyRaceDay', today()); store.set('dailyRaces', (store.get('dailyRaces') || 0) + 1);
       trackEvent('daily_race_end', { track: track.def.id, twist: dailyRun.twist.id, place });
@@ -3820,6 +3834,7 @@ function renderResults() {
     ${missionsDone.length ? `<div class="mdone">${missionsDone.map(d => `✓ Mission done: ${d.text}`).join('<br>')}<div class="sub">Claim your reward on the main menu.</div></div>` : ''}
     <div class="sub">Wallet: ${econ.coins.toLocaleString()} coins. ${nextUnlock()}</div>`;
   // only touch the DOM when something changed, so a tap on the double-coins button isn't lost to a redraw
+  if (!renderResults.earn) renderChallenge(me, place);
   if (earnHtml !== renderResults.earn) {
     const first = !renderResults.earn; $('rEarn').innerHTML = earnHtml; renderResults.earn = earnHtml;
     if (first) countUp($('rEarn').querySelector('.tot span:last-child'));
@@ -5706,6 +5721,7 @@ function update(dt) {
   clouds.position.set(camera.position.x * 0.9, track.box.max.y - 20, camera.position.z * 0.9);
   sun.position.copy(me.p).add(new V3(25, 50, 15));
   sun.target.position.copy(me.p);
+  chalHud();
   clip.tick(me);
   // HUD
   $('hud').classList.toggle('over', state === 'done');
@@ -5746,6 +5762,68 @@ function update(dt) {
       if (raceTime - lastResultsRender > 0.3) { renderResults(); lastResultsRender = raceTime; }
     }
   }
+}
+
+// ---------- Daily Race challenge: share your result, a friend races the same course from a link ----------
+// The link opens the web version (no install) straight into that day's Daily Race with your time to beat.
+// It carries only the day, a time and a place: no names or anything else about the player.
+const WEB_URL = 'https://halfgridgames-ai.github.io/marble-mayhem/';
+const DR_FIRST_DAY = '2026-11-28';   // Daily Race #1
+const drNumber = day => Math.round((Date.parse(day) - Date.parse(DR_FIRST_DAY)) / 864e5) + 1;
+const STORE_LINKS = { play: 'https://play.google.com/store/apps/details?id=com.halfgridgames.marblemayhem', ios: 'https://apps.apple.com/app/id6829033430' };
+const challenge = (() => {
+  try {
+    const q = new URLSearchParams(location.search), day = q.get('daily') || '', t = parseFloat(q.get('t')), pl = parseInt(q.get('p'), 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || isNaN(Date.parse(day)) || day < DR_FIRST_DAY || day > dayStr(1)) return null;
+    return { day, t: t > 3 && t < 900 ? Math.round(t * 100) / 100 : 0, p: pl >= 1 && pl <= 8 ? pl : 0 };
+  } catch (e) { return null; }
+})();
+function startChallenge() {
+  const d = dailyRaceDef(challenge.day);
+  dailyRun = { ...d, challenge }; gp = null; mode = 'single'; selTrack = d.track;
+  trackEvent('challenge_open', { day: challenge.day, track: TRACKS[d.track].id, today: challenge.day === today() ? 1 : 0 });
+  startRace();
+}
+function chalHud() {   // the time to beat, under the minimap, during a challenge
+  const c = dailyRun && dailyRun.challenge, el = $('hChal');
+  el.hidden = !(c && c.t && state !== 'menu');
+  if (!el.hidden) el.textContent = `🎯 Beat ${fmt(c.t)}`;
+}
+function renderChallenge(me, place) {
+  const el = $('rChal');
+  if (!dailyRun || track.arena) { el.hidden = true; return; }
+  const c = dailyRun.challenge, n = drNumber(dailyRun.day);
+  let verdict = '';
+  if (c && c.t) {
+    const diff = me.finishTime - c.t;
+    verdict = diff < 0 ? `<div class="cv won">You beat your friend by ${Math.abs(diff).toFixed(2)} s!</div>`
+      : diff > 0 ? `<div class="cv lost">Your friend was ${diff.toFixed(2)} s faster.</div>` : `<div class="cv won">A dead heat!</div>`;
+  }
+  const web = PLATFORM === 'web';
+  el.innerHTML = `${verdict}<p class="sub">Daily Race #${n} · ${escHtmlC(dailyRun.twist.name)} on ${escHtmlC(track.def.name)}. Send it to a friend and see if they can beat ${fmt(me.finishTime)}.</p>
+    <button class="go cbtn" id="rChalShare">📣 Challenge a friend</button>
+    ${web ? `<div class="stores"><a href="${STORE_LINKS.play}" target="_blank" rel="noopener">▶ Get it on Google Play</a><a href="${STORE_LINKS.ios}" target="_blank" rel="noopener"> Download on the App Store</a></div>` : ''}
+    <p class="note" id="rChalNote" role="status"></p>`;
+  el.hidden = false;
+  $('rChalShare').onclick = () => { sfx.ui(); shareChallenge(me, place); };
+  if (c) trackEvent('challenge_end', { won: c.t && me.finishTime < c.t ? 1 : 0, place });
+}
+const escHtmlC = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+function challengeText(me, place) {
+  const medal = ['🥇', '🥈', '🥉'][place - 1] || '🏁';
+  const url = `${WEB_URL}?daily=${dailyRun.day}&t=${me.finishTime.toFixed(2)}&p=${place}`;
+  return [`🏁 Marble Mayhem Daily Race #${drNumber(dailyRun.day)}`, `${dailyRun.twist.icon} ${dailyRun.twist.name} on ${track.def.name}`, `${medal} ${ordinal(place)} in ${fmt(me.finishTime)}`, `Can you beat me? ${url}`].join('\n');
+}
+async function shareChallenge(me, place) {
+  const text = challengeText(me, place), note = t => { const n = $('rChalNote'); if (n) n.textContent = t; };
+  const Sh = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Share;
+  trackEvent('share_tap', { what: 'daily_challenge' });
+  try {
+    if (Sh && Sh.share) { await Sh.share({ text, dialogTitle: 'Challenge a friend' }); trackEvent('share_done', { what: 'daily_challenge' }); return; }
+    if (navigator.share) { await navigator.share({ text }); trackEvent('share_done', { what: 'daily_challenge' }); return; }
+  } catch (e) { if (e && (e.name === 'AbortError' || /cancel/i.test(e.message || ''))) return; }
+  try { await navigator.clipboard.writeText(text); note('Copied. Paste it into a chat.'); trackEvent('share_done', { what: 'daily_challenge_copy' }); }
+  catch (e) { note("Couldn't share from here."); }
 }
 
 // ---------- race clips: the finish, saved as a short video to share ----------
@@ -6107,9 +6185,10 @@ window.__simRace = (ti, maxT = 150, seed) => {
 if (mode === 'survival') selTrack = ARENA_IDX; else if (TRACKS[selTrack].arena) selTrack = 0;
 renderMenu();
 loadTrack(selTrack);
-// a brand-new player goes straight into an easy race once the splash ends: no menus, no pop-ups first.
-// The thumb question waits for their second race and the daily reward waits until they reach the menu.
-if (firstRace) {
+if (challenge) { money.init(); setTimeout(startChallenge, 2600); }   // opened from a friend's Daily Race link: race it straight away
+else if (firstRace) {
+  // a brand-new player goes straight into an easy race once the splash ends: no menus, no pop-ups first.
+  // The thumb question waits for their second race and the daily reward waits until they reach the menu.
   selTrack = 0; mode = 'single'; gp = null;
   document.addEventListener('pointerdown', () => sfx.init(), { once: true, capture: true });
   const go = () => { window.__afterSplash = null; if (state === 'menu' && firstRace) startRace(); };
