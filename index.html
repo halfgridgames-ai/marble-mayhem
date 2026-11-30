@@ -114,6 +114,7 @@ kbd { font-family: var(--body); font-weight: 800; background: rgba(255,255,255,0
 #mini { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 150px; height: 150px; background: var(--panel); border-radius: 14px; }
 .banner { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-family: var(--display); font-size: clamp(48px, 14vw, 120px); color: var(--gold); text-shadow: 0 6px 0 #b3701a, 0 10px 30px rgba(0,0,0,0.4); white-space: nowrap; }
 .toast { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); background: var(--panel); border-radius: 12px; padding: 8px 16px; font-weight: 800; color: var(--danger); }
+.toast.tip { color: var(--ink); font-size: 17px; top: 30%; white-space: nowrap; }
 .hint { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); font-size: 13px; color: var(--ink); background: var(--panel); padding: 5px 12px; border-radius: 10px; white-space: nowrap; }
 .joy { position: absolute; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 136px; height: 136px; border-radius: 50%; background: rgba(20,28,58,0.5); border: 2px solid var(--line); pointer-events: auto; touch-action: none; }
 .joy::before { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.18); }
@@ -727,7 +728,7 @@ button.ccount { color: var(--ink); cursor: pointer; }
     }
   };
 })();
-HGSplash.show();
+HGSplash.show({ onDone: function () { window.__splashDone = true; if (window.__afterSplash) window.__afterSplash(); } });
 </script>
 <!-- /hg-splash -->
 
@@ -3154,6 +3155,8 @@ const store = {
   set(k, v) { try { localStorage.setItem('mm-' + k, JSON.stringify(v)); } catch (e) {} },
 };
 selTrack = store.get('track') ?? 0;
+// nothing saved yet means a brand-new player: their first race starts straight after the splash
+let firstRace = !['racesFinished', 'races', 'daily', 'marble', 'coins', 'track', 'hand'].some(k => store.get(k) != null), dailyAfterFirst = false;
 const econ = {
   coins: store.get('coins') ?? 150,      // a small welcome balance
   owned: store.get('owned') ?? [],
@@ -3617,7 +3620,7 @@ function goFullscreen() {
   try { d.requestFullscreen({ navigationUI: 'hide' }).then(lock, () => {}); } catch (e) {}
 }
 function startRace() {
-  if (askHand(startRace)) return;
+  if (!firstRace && askHand(startRace)) return;
   sfx.init(); goFullscreen();
   if (trial) { if (trial.used) endTrial(); else trial.used = true; }
   $('menu').hidden = true; $('results').hidden = true; $('podium').hidden = true; $('hud').hidden = false;
@@ -3626,6 +3629,7 @@ function startRace() {
   else if (!track || track.src !== TRACKS[selTrack]) loadTrack(selTrack);
   else { finishOrder = []; createMarbles(); }
   trackEvent('race_start', { track: track.def.id, mode: raceMode(), cup: gp ? gp.cup.id : '' });
+  if (firstRace) { for (const m of marbles) if (!m.player) m.skill *= 0.7; firstTips(); trackEvent('first_race_start', {}); }
   beginCountdown();
 }
 function beginCountdown() {
@@ -3638,6 +3642,7 @@ function beginCountdown() {
 function onPlayerFinish() {
   const me = marbles[playerIdx];
   const place = finishOrder.indexOf(me) + 1;
+  if (firstRace) { firstRace = false; dailyAfterFirst = true; toast(''); $('hToast').classList.remove('tip'); trackEvent('first_race_end', { place }); }
   trackEvent('race_end', { track: track.def.id, mode: raceMode(), place, seconds: Math.round(me.finishTime) });
   { const done = (store.get('racesFinished') || 0) + 1; store.set('racesFinished', done); setTimeout(() => remSchedule(!net && done >= 2), 3500); }
   showBanner(place === 1 ? 'You win!' : ordinal(place) + '!', place <= 3 ? 3 : 2.2, place <= 3 ? 'win p' + place : '');
@@ -3762,7 +3767,7 @@ $('btnPodiumDone').addEventListener('click', () => {
   if (unlockedNow.length && $('trophyReveal').hidden) setTimeout(showUnlocks, 450);
 });
 $('btnShop2').addEventListener('click', () => { state = 'menu'; $('results').hidden = true; $('hud').hidden = true; openShop(); });
-$('btnMenu').addEventListener('click', async () => { await money.maybeInterstitial(); if (net) leaveRoom(''); gp = null; dailyRun = null; careerReturn = false; state = 'menu'; $('results').hidden = true; $('hud').hidden = true; $('menu').hidden = false; renderMenu(); finishOrder = []; createMarbles(); });
+$('btnMenu').addEventListener('click', async () => { await money.maybeInterstitial(); if (net) leaveRoom(''); gp = null; dailyRun = null; careerReturn = false; state = 'menu'; $('results').hidden = true; $('hud').hidden = true; $('menu').hidden = false; renderMenu(); finishOrder = []; createMarbles(); if (dailyAfterFirst) { dailyAfterFirst = false; setTimeout(maybeDaily, 500); } });
 
 let shopTab = 'featured';
 function openShop(tab) { $('menu').hidden = true; $('shop').hidden = false; $('shopMsg').textContent = ''; if (typeof tab === 'string') shopTab = tab; renderShop(); }
@@ -4546,6 +4551,19 @@ function updateCelebration(rdt) {
   if (c.t > 6) celeb = null;
 }
 function toast(t) { $('hToast').textContent = t; $('hToast').hidden = !t; }
+// first race only: two short tips during the countdown and the opening seconds, then they get out of the way
+function firstTips() {
+  const steer = coarse ? 'Drag anywhere to steer' : 'Steer with ← → (or A D)';
+  const bump = coarse ? 'Tap BUMP to knock marbles off the track!' : 'Press Space to bump other marbles!';
+  const el = $('hToast'); el.classList.add('tip'); toast(steer);
+  let step = 0;
+  const tick = setInterval(() => {
+    const live = state === 'race' && marbles[playerIdx] && !marbles[playerIdx].finished;
+    if (!live && state !== 'countdown') { clearInterval(tick); if (el.classList.contains('tip')) { toast(''); el.classList.remove('tip'); } return; }
+    if (step === 0 && state === 'race' && raceTime > 4) { step = 1; toast(bump); }
+    else if (step === 1 && raceTime > 10) { clearInterval(tick); toast(''); el.classList.remove('tip'); }
+  }, 300);
+}
 
 addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -5654,7 +5672,15 @@ window.__simRace = (ti, maxT = 150, seed) => {
 if (mode === 'survival') selTrack = ARENA_IDX; else if (TRACKS[selTrack].arena) selTrack = 0;
 renderMenu();
 loadTrack(selTrack);
-money.init().then(() => setTimeout(maybeDaily, 600));
+// a brand-new player goes straight into an easy race once the splash ends: no menus, no pop-ups first.
+// The thumb question waits for their second race and the daily reward waits until they reach the menu.
+if (firstRace) {
+  selTrack = 0; mode = 'single'; gp = null;
+  document.addEventListener('pointerdown', () => sfx.init(), { once: true, capture: true });
+  const go = () => { window.__afterSplash = null; if (state === 'menu' && firstRace) startRace(); };
+  if (window.__splashDone) setTimeout(go, 50); else { window.__afterSplash = go; setTimeout(go, 6000); }
+  money.init();
+} else money.init().then(() => setTimeout(maybeDaily, 600));
 requestAnimationFrame(frame);
 })();
 </script>
