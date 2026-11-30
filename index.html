@@ -580,6 +580,8 @@ button.ccount { color: var(--ink); cursor: pointer; }
 .mini small { font-size: 11px; font-weight: 800; opacity: 0.92; line-height: 1.2; }
 .mini.m-single { --mc1: #ff9a3c; --mc2: #e2513a; } .mini.m-surv { --mc1: #c05cff; --mc2: #ff3d9a; } .mini.m-online { --mc1: #39c6ff; --mc2: #3a6cf0; }
 .gpticket:active, .mini:active { transform: translateY(2px); }
+.invrow { margin: 6px 0 2px; } .invbtn { font-size: 19px; padding: 10px 22px; }
+.invnote { min-height: 0; margin: 4px 0; font-size: 13px; font-weight: 800; color: var(--mint); } .invnote:empty { display: none; }
 /* Daily Race challenge: the friend's time to beat, and the share button */
 .chal { margin: 10px 0 6px; padding: 12px 14px; border-radius: 16px; background: rgba(57,198,255,0.1); border: 2px solid rgba(57,198,255,0.4); }
 .chal .cv { font-family: var(--display); font-size: 22px; line-height: 1.1; }
@@ -854,6 +856,8 @@ HGSplash.show({ onDone: function () { window.__splashDone = true; if (window.__a
         </div>
         <div id="onIn" hidden>
           <div class="roomcode"><span class="sub" id="onRoomKind">Room code</span><b id="onRoom"></b></div>
+          <div class="row invrow"><button class="go invbtn" id="onInvite">📨 Send invite link</button></div>
+          <p class="invnote" id="onInvNote" role="status"></p>
           <div class="label">Players</div>
           <ol class="players" id="onPlayers"></ol>
           <p class="sub" id="onHint"></p>
@@ -4178,7 +4182,8 @@ function renderOnline() {
   $('onRoom').textContent = net.code;
   $('onRoomKind').textContent = net.duel ? '1v1 room code' : 'Room code';
   const myId = net.peer.id;
-  $('onPlayers').innerHTML = net.players.map((p, k) => `<li class="${p.peer === myId ? 'me' : ''}"><i style="background:${dotBg(findMarble(p.marble))}"></i>${p.name}${k === 0 ? ' <span class="sub">· host</span>' : ''}${p.peer === myId ? ' <span class="sub">· you</span>' : ''}</li>`).join('');
+  $('onInvite').parentElement.hidden = net.role !== 'host' || net.players.length >= (net.duel ? 2 : MAX_PLAYERS);
+  $('onPlayers').innerHTML = net.players.map((p, k) => `<li class="${p.peer === myId ? 'me' : ''}"><i style="background:${dotBg(findMarble(p.marble))}"></i>${escName(p.name)}${k === 0 ? ' <span class="sub">· host</span>' : ''}${p.peer === myId ? ' <span class="sub">· you</span>' : ''}</li>`).join('');
   $('onHint').textContent = net.role === 'host'
     ? (net.duel ? (net.players.length < 2 ? 'Send this code to one friend. They open Online, type it in and tap Join.' : 'Your rival is in. Pick a course and start the 1v1.')
       : net.players.length < 2 ? 'Send this code to your friends. They open Online, type it in and tap Join.' : `${net.players.length} players in. Pick a course and start when everyone is ready.`)
@@ -4190,6 +4195,31 @@ $('onJoin').addEventListener('click', () => { sfx.init(); sfx.ui(); joinRoom(); 
 $('onCode').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); e.stopPropagation(); });
 $('onName').addEventListener('keydown', e => e.stopPropagation());
 $('onLeave').addEventListener('click', () => { sfx.ui(); leaveRoom(''); });
+// invite links: a friend taps the link and lands in the room, in the web version if they don't have the app
+// (web and app players race together). The link holds only the 4-letter room code.
+const ROOM_URL = 'https://halfgridgames-ai.github.io/marble-mayhem/';
+const escName = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function sendInvite() {
+  if (!net) return;
+  const code = net.code, text = `🏁 Race me in Marble Mayhem! ${net.duel ? 'It\'s a 1v1. ' : ''}Tap to join my room: ${ROOM_URL}?room=${code}\nGot the app? Open Online and type ${code}.`;
+  const note = t => { $('onInvNote').textContent = t; };
+  const Sh = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Share;
+  trackEvent('share_tap', { what: 'room_invite' });
+  try {
+    if (Sh && Sh.share) { await Sh.share({ text, dialogTitle: 'Invite friends' }); trackEvent('share_done', { what: 'room_invite' }); return; }
+    if (navigator.share) { await navigator.share({ text }); trackEvent('share_done', { what: 'room_invite' }); return; }
+  } catch (e) { if (e && (e.name === 'AbortError' || /cancel/i.test(e.message || ''))) return; }
+  try { await navigator.clipboard.writeText(text); note('Invite copied. Paste it into a chat.'); trackEvent('share_done', { what: 'room_invite_copy' }); }
+  catch (e) { note('Read out the code: ' + code); }
+}
+$('onInvite').addEventListener('click', () => { sfx.ui(); sendInvite(); });
+const inviteCode = (() => { try { const c = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); return new RegExp(`^[${CODE_CHARS}]{4}$`).test(c) ? c : ''; } catch (e) { return ''; } })();
+function openInvite() {   // opened from an invite link: go to Online, fill in the code and join
+  trackEvent('invite_open', {});
+  $('tabOnline').click();
+  $('onCode').value = inviteCode;
+  joinRoom();
+}
 function netEvent(type, m, o) { if (net && net.role === 'host' && net.racing) net.events.push(o ? [type, m.i, o.i] : [type, m.i]); }
 const r2 = v => Math.round(v * 100) / 100;
 function netBroadcast() {
@@ -6186,6 +6216,7 @@ if (mode === 'survival') selTrack = ARENA_IDX; else if (TRACKS[selTrack].arena) 
 renderMenu();
 loadTrack(selTrack);
 if (challenge) { money.init(); setTimeout(startChallenge, 2600); }   // opened from a friend's Daily Race link: race it straight away
+else if (inviteCode) { money.init(); setTimeout(openInvite, 2600); }   // opened from a friend's room invite link
 else if (firstRace) {
   // a brand-new player goes straight into an easy race once the splash ends: no menus, no pop-ups first.
   // The thumb question waits for their second race and the daily reward waits until they reach the menu.
