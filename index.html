@@ -579,6 +579,8 @@ button.ccount { color: var(--ink); cursor: pointer; }
 .mini small { font-size: 11px; font-weight: 800; opacity: 0.92; line-height: 1.2; }
 .mini.m-single { --mc1: #ff9a3c; --mc2: #e2513a; } .mini.m-surv { --mc1: #c05cff; --mc2: #ff3d9a; } .mini.m-online { --mc1: #39c6ff; --mc2: #3a6cf0; }
 .gpticket:active, .mini:active { transform: translateY(2px); }
+.dot.trail { border-radius: 50%; position: relative; }
+.dot.trail::after { content: ''; position: absolute; right: 70%; top: 30%; width: 120%; height: 40%; border-radius: 99px; background: var(--tg); opacity: 0.85; filter: blur(1px); }
 .mfoot { display: flex; gap: 8px; }
 .fbtn { flex: 1; position: relative; min-height: 42px; border-radius: 12px; background: rgba(12,18,41,0.85); border: 1px solid var(--line); color: var(--ink); font-weight: 900; font-size: 13px; white-space: nowrap; padding: 0 8px; }
 .fbtn b { color: var(--gold); }
@@ -834,7 +836,8 @@ HGSplash.show();
         <p class="tag">Win races and pick up coins on the track to earn more. Harder courses pay more. <span class="sub" id="storeNote"></span></p>
         <div class="shoplist" id="shopStore"></div>
       </div>
-      <div class="shoptab" data-pane="upgrades"><p class="tag">Upgrades work with every marble.</p><div class="shoplist" id="shopUpg"></div></div>
+      <div class="shoptab" data-pane="upgrades"><p class="tag">Upgrades work with every marble.</p><div class="shoplist" id="shopUpg"></div>
+        <div class="sectionhead" style="--rc:#ffd23f"><i></i>Trails</div><p class="tag">A trail follows your marble in every race (and shows in your clips). Bought with coins.</p><div class="shoplist" id="shopTrails"></div></div>
       <div class="row"><button class="go" id="btnShopBack">Back</button><button class="ghost small" id="btnRestore" hidden>Restore purchases</button></div>
     </div>
   </div>
@@ -3856,6 +3859,7 @@ function renderShop() {
   const tiers = ['mythic', 'legendary', 'epic', 'rare'];
   $('shopMarbles').innerHTML = tiers.map(t => `<div class="sectionhead" style="--rc:${RARITY[t].color}"><i></i>${RARITY[t].name}</div>
     <div class="mgrid">${SPECIALS.filter(d => d.rarity === t).map(marbleCard).join('')}</div>`).join('');
+  renderTrails();
   $('shopUpg').innerHTML = UPGRADES.map(u => {
     const lv = econ.upg[u.id], max = lv >= u.costs.length, cost = u.costs[lv];
     return `<div class="item"><span class="pips">${u.costs.map((_, k) => `<i class="${k < lv ? 'on' : ''}"></i>`).join('')}</span>
@@ -3866,6 +3870,7 @@ function renderShop() {
 $('shop').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.tab) { shopTab = b.dataset.tab; sfx.ui(); }
+  else if (b.dataset.trail) { trailTap(b.dataset.trail); }
   else if (b.dataset.box) {
     if (econ.coins < BOX.price) return;
     econ.coins -= BOX.price; revealBox(openBox());
@@ -5500,6 +5505,7 @@ function update(dt) {
     if (ghost && Math.random() < 0.5) emit(m.p, 1, { color: '#b98cff', speed: 1, life: 0.5, grav: 0 });
   }
   updateAuras(dt);
+  if ((state === 'race' || state === 'done') && !me.out && me.player) trailFx(me, dt);
   if (state === 'race' && me.v.length() > 24 && !me.out) emit(me.p, 1, { color: '#cfe8ff', speed: 0.5, life: 0.35, grav: 0, vel: me.v.clone().multiplyScalar(-0.1) });
   updateParticles(dt); updateRings(dt); updateConfetti(dt);
   sfx.roll(me.v.length(), state !== 'menu' && !me.out && simTime - me.contactT < 0.1);
@@ -5618,6 +5624,49 @@ function update(dt) {
       if (raceTime - lastResultsRender > 0.3) { renderResults(); lastResultsRender = raceTime; }
     }
   }
+}
+
+// ---------- trails: a coin cosmetic that follows your marble ----------
+const TRAILS = [
+  { id: 'none', name: 'No trail', price: 0, desc: 'Just you and the track.', g: 'rgba(255,255,255,0.15)' },
+  { id: 'sparkle', name: 'Gold Sparkle', price: 600, desc: 'A spray of golden sparks.', cols: ['#ffd23f', '#fff3a0'], g: 'linear-gradient(90deg, transparent, #ffd23f)' },
+  { id: 'bubbles', name: 'Bubbles', price: 700, desc: 'Soapy bubbles that float up.', cols: ['#bfefff', '#ffffff'], up: 1, g: 'linear-gradient(90deg, transparent, #bfefff)' },
+  { id: 'fire', name: 'Flame', price: 900, desc: 'Leave the track on fire.', cols: ['#ff7a1a', '#ffd23f', '#ff3d3d'], g: 'linear-gradient(90deg, transparent, #ff3d3d, #ffd23f)' },
+  { id: 'ice', name: 'Frost', price: 900, desc: 'Icy crystals in your wake.', cols: ['#9fe7ff', '#ffffff', '#6fc8ff'], g: 'linear-gradient(90deg, transparent, #6fc8ff, #ffffff)' },
+  { id: 'rainbow', name: 'Rainbow', price: 1200, desc: 'Every colour, all the time.', rainbow: true, g: 'linear-gradient(90deg, #ff4d4d, #ffd23f, #2fbf71, #2f9be0, #7b4bd6)' },
+  { id: 'confetti', name: 'Party', price: 1500, desc: 'Confetti everywhere you go.', cols: ['#ff5fa8', '#ffd23f', '#2fbf71', '#2f9be0'], burst: 1, g: 'linear-gradient(90deg, #ff5fa8, #ffd23f, #2f9be0)' },
+  { id: 'comet', name: 'Comet Tail', price: 2000, desc: 'A long blazing streak of starlight.', cols: ['#b98cff', '#ffffff', '#7b4bd6'], long: 1, g: 'linear-gradient(90deg, transparent, #7b4bd6, #ffffff)' },
+];
+const trailOwned = () => ['none'].concat(store.get('trails') || []);
+let trailSel = TRAILS.some(t => t.id === store.get('trail')) && trailOwned().includes(store.get('trail')) ? store.get('trail') : 'none';
+let trailAcc = 0;
+function trailFx(m, dt) {
+  const t = TRAILS.find(x => x.id === trailSel); if (!t || t.id === 'none') return;
+  const sp = m.v.length(); if (sp < 4) return;
+  trailAcc += dt * (t.long ? 60 : t.burst ? 26 : 40); let n = Math.floor(trailAcc); trailAcc -= n; n = Math.min(n, 4);
+  for (let k = 0; k < n; k++) {
+    const at = _t.copy(m.p).addScaledVector(m.v, -0.02 - Math.random() * 0.02);
+    const col = t.cols ? t.cols[Math.floor(Math.random() * t.cols.length)] : undefined;
+    emit(at, 1, { color: col, rainbow: !!t.rainbow, speed: t.burst ? 3 : 0.8, life: t.long ? 0.9 : 0.55, grav: t.up ? -0.6 : t.burst ? 0.6 : 0.05, vel: m.v.clone().multiplyScalar(t.long ? -0.04 : -0.12) });
+  }
+}
+function renderTrails() {
+  const own = trailOwned();
+  $('shopTrails').innerHTML = TRAILS.map(t => {
+    const has = own.includes(t.id), on = t.id === trailSel;
+    return `<div class="item${has ? ' owned' : ''}"><span class="dot big trail" style="--tg:${t.g};background:${dotBg(findMarble(selMarble))}"></span>
+      <div class="info"><b>${t.name}</b><span>${t.desc}</span></div>
+      ${on ? '<button class="buy" disabled>Equipped</button>' : has ? `<button class="buy" data-trail="${t.id}">Equip</button>` : `<button class="buy" data-trail="${t.id}" ${econ.coins < t.price ? 'disabled' : ''}><i class="coin"></i>${t.price.toLocaleString()}</button>`}</div>`;
+  }).join('');
+}
+function trailTap(id) {
+  const t = TRAILS.find(x => x.id === id); if (!t) return;
+  if (!trailOwned().includes(id)) {
+    if (econ.coins < t.price) return;
+    econ.coins -= t.price; econ.save(); store.set('trails', (store.get('trails') || []).concat(id)); sfx.coin && sfx.coin();
+    trackEvent('trail_buy', { trail: id, price: t.price });
+  } else sfx.ui();
+  trailSel = id; store.set('trail', id); renderShop();
 }
 
 // headless test hook: run a full race with every marble on autopilot
