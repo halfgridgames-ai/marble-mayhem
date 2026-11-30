@@ -628,6 +628,8 @@ textarea.field { resize: vertical; min-height: 64px; font: inherit; }
 #liveBoard .next { color: var(--ink-dim); font-size: 13px; overflow-wrap: anywhere; }
 #liveBoard .lvquick { display: flex; gap: 6px; } #liveBoard .lvquick input { flex: 1; min-width: 0; padding: 6px 10px; font-size: 14px; }
 #liveBoard .lvquick button { padding: 6px 10px; font-size: 13px; }
+@media (max-width: 900px) { body.lvres #liveBoard { display: none; } }
+#lvMsg.ok { color: var(--mint); }
 #lvNext { font-weight: 800; color: var(--ink-dim); text-align: center; margin: 4px 0 0; }
 .wwin.last { background: rgba(255,90,90,0.12); border-color: rgba(255,110,110,0.5); }
 .wres .wshare-note { min-height: 1.2em; font-size: 13px; color: var(--mint); font-weight: 800; }
@@ -6016,7 +6018,7 @@ const live = {
     $('lvCta').value = this.cta; $('lvGap').value = String(this.gap);
     $('lvWho').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.who === this.who)));
     watchCourses('lvCourse'); $('lvCourse').value = String(TRACKS[this.course] ? this.course : -1);
-    $('lvMsg').textContent = ''; $('namesSheet').hidden = true; $('menu').hidden = true; $('liveSheet').hidden = false;
+    $('lvMsg').textContent = ''; $('lvMsg').classList.remove('ok'); $('namesSheet').hidden = true; $('menu').hidden = true; $('liveSheet').hidden = false;
   },
   start() {
     if (this.fresh.length + this.pool.length < 2) { $('lvMsg').textContent = 'Add at least two names.'; return; }
@@ -6026,7 +6028,7 @@ const live = {
     this.race();
   },
   race() {
-    clearTimeout(this.timer); clearInterval(this.tick); $('lvNext').hidden = true;
+    clearTimeout(this.timer); clearInterval(this.tick); $('lvNext').hidden = true; document.body.classList.remove('lvres');
     const names = this.take();
     if (names.length < 2) { this.stop(); return; }
     const looks = watchPickMarbles(names.length);
@@ -6035,6 +6037,7 @@ const live = {
     this.render();
   },
   finished(hero) {   // the results card is up: score it and line up the next race
+    document.body.classList.add('lvres');
     const n = hero.def.name; this.scores[n] = (this.scores[n] || 0) + 1; this.save(); this.render();
     trackEvent('live_race', { n: marbles.length });
     const total = this.fresh.length + this.pool.length;
@@ -6045,7 +6048,7 @@ const live = {
     this.timer = setTimeout(() => { if (this.on && watch && watch.live) this.race(); }, this.gap * 1000);
   },
   stop() {
-    this.on = false; clearTimeout(this.timer); clearInterval(this.tick);
+    this.on = false; clearTimeout(this.timer); clearInterval(this.tick); document.body.classList.remove('lvres');
     $('liveBoard').hidden = true; $('lvNext').hidden = true;
     if (watch) endWatch(false);
     this.open();
@@ -6053,7 +6056,7 @@ const live = {
 };
 $('nrLive').hidden = !(PLATFORM === 'web' || LIVE_URL);
 $('nrLive').addEventListener('click', () => { sfx.init(); sfx.ui(); live.open(); });
-$('lvAdd').addEventListener('click', () => { sfx.ui(); const k = live.add($('lvPaste').value); $('lvPaste').value = ''; $('lvMsg').textContent = k ? `Added ${k} name${k > 1 ? 's' : ''}.` : 'Those names are already in the queue.'; });
+$('lvAdd').addEventListener('click', () => { sfx.ui(); const k = live.add($('lvPaste').value); $('lvPaste').value = ''; $('lvMsg').textContent = k ? `Added ${k} name${k > 1 ? 's' : ''}.` : 'Those names are already in the queue.'; $('lvMsg').classList.toggle('ok', k > 0); });
 $('lvQueue').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) live.remove(b.dataset.n); });
 $('lvWho').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.ui(); live.who = b.dataset.who; $('lvWho').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); live.save(); });
 $('lvReset').addEventListener('click', () => { sfx.ui(); live.scores = {}; live.save(); live.render(); $('lvMsg').textContent = 'Scores cleared.'; });
