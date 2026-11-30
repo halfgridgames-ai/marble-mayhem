@@ -6699,7 +6699,7 @@ renderMenu();
 loadTrack(selTrack);
 if (challenge) { money.init(); setTimeout(startChallenge, 2600); }   // opened from a friend's Daily Race link: race it straight away
 else if (inviteCode) { money.init(); setTimeout(openInvite, 2600); }   // opened from a friend's room invite link
-else if (LIVE_URL) setTimeout(() => live.open(), 2600);
+else if (LIVE_URL) { money.init(); setTimeout(() => live.open(), 2600); }   // stream mode on the PC web build
 else if (firstRace) {
   // a brand-new player goes straight into an easy race once the splash ends: no menus, no pop-ups first.
   // The thumb question waits for their second race and the daily reward waits until they reach the menu.
