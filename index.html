@@ -114,6 +114,7 @@ kbd { font-family: var(--body); font-weight: 800; background: rgba(255,255,255,0
 #mini { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 150px; height: 150px; background: var(--panel); border-radius: 14px; }
 .banner { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-family: var(--display); font-size: clamp(48px, 14vw, 120px); color: var(--gold); text-shadow: 0 6px 0 #b3701a, 0 10px 30px rgba(0,0,0,0.4); white-space: nowrap; }
 .toast { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); background: var(--panel); border-radius: 12px; padding: 8px 16px; font-weight: 800; color: var(--danger); }
+.toast.tip { color: var(--ink); font-size: 17px; top: 30%; white-space: nowrap; }
 .hint { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); font-size: 13px; color: var(--ink); background: var(--panel); padding: 5px 12px; border-radius: 10px; white-space: nowrap; }
 .joy { position: absolute; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 136px; height: 136px; border-radius: 50%; background: rgba(20,28,58,0.5); border: 2px solid var(--line); pointer-events: auto; touch-action: none; }
 .joy::before { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.18); }
@@ -591,6 +592,47 @@ button.ccount { color: var(--ink); cursor: pointer; }
 .chal .note { min-height: 1.2em; font-size: 13px; color: var(--mint); font-weight: 800; margin: 6px 0 0; }
 #hud .hchal { position: absolute; left: 50%; top: calc(var(--top) + 150px); transform: translateX(-50%); background: rgba(8,12,30,0.8); border: 2px solid rgba(57,198,255,0.6); border-radius: 14px; padding: 6px 14px; font-family: var(--display); font-size: 19px; white-space: nowrap; z-index: 3; }
 @media (max-width: 640px) { #hud .hchal { top: calc(var(--top) + 112px); font-size: 16px; } }
+.ghost.clipbtn:not([hidden]) { display: block; } .ghost.clipbtn { width: 100%; margin: 4px 0 8px; border-color: var(--gold); color: var(--gold); font-size: 17px; animation: clipin 0.5s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes clipin { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.clipnote { min-height: 0; margin: 4px 0 0; font-size: 13px; font-weight: 800; color: var(--mint); }
+.clipnote:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .ghost.clipbtn { animation: none; } }
+/* party row on the home screen: Name Race and Back a marble */
+.partyrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.pbtn { position: relative; border: 0; border-radius: 14px; padding: 8px 10px 8px 44px; min-height: 52px; text-align: left; color: #fff; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 4px 0 rgba(0,0,0,0.28); background: linear-gradient(150deg, var(--mc1), var(--mc2)); overflow: hidden; }
+.pbtn .ico { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 24px; }
+.pbtn b { font-family: var(--display); font-weight: 400; font-size: 16px; line-height: 1.05; text-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.pbtn small { font-size: 11px; font-weight: 800; opacity: 0.92; line-height: 1.2; }
+.pbtn.p-names { --mc1: #2fbf71; --mc2: #0f8f6a; } .pbtn.p-back { --mc1: #ff6f91; --mc2: #c2398a; }
+.pbtn:active { transform: translateY(2px); }
+/* Name Race and Back a marble set-up sheets */
+.nrgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 6px 0 10px; }
+.nrgrid .field { width: 100%; padding: 9px 10px 9px 34px; }
+.nrname { position: relative; display: block; min-width: 0; }
+.nrname i { position: absolute; left: 9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; box-shadow: inset -3px -3px 0 rgba(0,0,0,0.2); pointer-events: none; }
+.wsetup .field.wide { width: 100%; }
+.wsetup select.field { appearance: none; -webkit-appearance: none; }
+.wsetup .label { margin-top: 10px; }
+.wsetup .msg { min-height: 1.3em; color: var(--danger); font-weight: 800; margin: 6px 0 0; }
+.backgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 6px; }
+.backgrid button { background: rgba(255,255,255,0.06); border: 2px solid transparent; border-radius: 14px; padding: 8px 4px; color: var(--ink); font-weight: 800; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.backgrid button i { width: 40px; height: 40px; border-radius: 50%; box-shadow: inset -5px -6px 0 rgba(0,0,0,0.2), inset 4px 4px 0 rgba(255,255,255,0.3); }
+.backgrid button[aria-pressed="true"] { border-color: var(--gold); background: rgba(255,197,49,0.12); color: var(--gold); }
+.wpay { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; font-weight: 800; color: var(--ink-dim); }
+.wpay span { background: rgba(255,255,255,0.06); border-radius: 99px; padding: 3px 10px; }
+/* watching: you don't steer, so the driving controls go away */
+#hud.watching .joy, #hud.watching .joyzone, #hud.watching .bump, #hud.watching .itemslot, #hud.watching .hud-speed, #hud.watching .hint, #hud.watching .hud-coins { display: none !important; }
+#hud.watching.wnames .hud-pos { display: none; }
+#hud .hwatch { position: absolute; left: 50%; bottom: calc(var(--bot) + 6px); transform: translateX(-50%); max-width: calc(100% - 32px); background: rgba(8,12,30,0.78); border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; padding: 8px 16px; font-family: var(--display); font-size: 20px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 3; }
+#hud .hwatch small { display: block; font-family: var(--body); font-weight: 800; font-size: 12px; color: var(--ink-dim); }
+.wres h1 { margin-bottom: 4px; }
+.wres .wq { font-weight: 800; color: var(--ink-dim); margin: 0 0 6px; }
+.wwin { display: flex; align-items: center; gap: 14px; margin: 8px 0 12px; padding: 12px 14px; border-radius: 16px; background: rgba(255,197,49,0.12); border: 2px solid rgba(255,197,49,0.45); }
+.wwin i { width: 56px; height: 56px; flex: none; border-radius: 50%; box-shadow: inset -7px -8px 0 rgba(0,0,0,0.2), inset 5px 6px 0 rgba(255,255,255,0.35); }
+.wwin b { font-family: var(--display); font-size: 30px; font-weight: 400; line-height: 1.05; overflow-wrap: anywhere; }
+.wwin small { display: block; font-weight: 800; color: var(--ink-dim); }
+.wwin.last { background: rgba(255,90,90,0.12); border-color: rgba(255,110,110,0.5); }
+.wres .wshare-note { min-height: 1.2em; font-size: 13px; color: var(--mint); font-weight: 800; }
 .mfoot { display: flex; gap: 8px; }
 .fbtn { flex: 1; position: relative; min-height: 42px; border-radius: 12px; background: rgba(12,18,41,0.85); border: 1px solid var(--line); color: var(--ink); font-weight: 900; font-size: 13px; white-space: nowrap; padding: 0 8px; }
 .fbtn b { color: var(--gold); }
@@ -739,7 +781,7 @@ button.ccount { color: var(--ink); cursor: pointer; }
     }
   };
 })();
-HGSplash.show();
+HGSplash.show({ onDone: function () { window.__splashDone = true; if (window.__afterSplash) window.__afterSplash(); } });
 </script>
 <!-- /hg-splash -->
 
@@ -762,6 +804,7 @@ HGSplash.show();
     <div class="hitpop" id="hHit" hidden></div>
     <div class="mpop" id="hMission" hidden></div>
     <div class="hchal" id="hChal" hidden></div>
+    <div class="hwatch" id="hWatch" hidden></div>
     <div class="hint" id="hHint">Steer <kbd>←</kbd> <kbd>→</kbd> · Nudge <kbd>↑</kbd> · Brake <kbd>↓</kbd> · Bump <kbd>Space</kbd> · Item <kbd>E</kbd> · Camera <kbd>C</kbd></div>
     <div class="joyzone" id="joyZone" aria-hidden="true"></div>
     <div class="joy" id="joy" aria-label="Joystick: touch anywhere on the right to steer, nudge and brake"><div class="knob" id="knob"></div><span class="joytip">Drag anywhere to steer</span></div>
@@ -783,6 +826,10 @@ HGSplash.show();
           <button class="mini m-surv" id="tabSurv"><span class="ico" aria-hidden="true">🌀</span><b>Survival</b><small>Last one rolling</small></button>
           <button class="mini m-online" id="tabOnline"><span class="ico" aria-hidden="true">🌐</span><b>Online</b><small>Race friends</small></button>
         </div>
+      </div>
+      <div class="partyrow" role="group" aria-label="Watch modes">
+        <button class="pbtn p-names" id="tabNames"><span class="ico" aria-hidden="true">🎉</span><b>Name Race</b><small>Let the marbles decide</small></button>
+        <button class="pbtn p-back" id="tabBack"><span class="ico" aria-hidden="true">🍿</span><b>Back a marble</b><small>Pick one, watch, win</small></button>
       </div>
       <div class="mfoot"><button class="fbtn" id="btnMissions"></button><button class="fbtn" id="mMusic">Music on</button><button class="fbtn" id="mSound">Sound on</button></div>
     </div>
@@ -863,6 +910,54 @@ HGSplash.show();
       <p class="tag">Real video ads play here in the Android app. This is a stand-in so the reward flow can be tried.</p>
       <div class="adbar"><i id="adFill"></i></div>
       <div class="row"><button class="ghost" id="adSkip">Close without reward</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="namesSheet" hidden>
+    <div class="card narrow wsetup" role="dialog" aria-labelledby="nrTitle">
+      <h1 id="nrTitle">Name Race</h1>
+      <p class="tag">Type the names and let the marbles decide. Names stay on this phone and are never sent anywhere.</p>
+      <div class="label">The question (optional)</div>
+      <input class="field wide" id="nrQ" maxlength="40" placeholder="Who washes up tonight?" autocomplete="off">
+      <div class="label">Names (2 to 8)</div>
+      <div class="nrgrid" id="nrNames"></div>
+      <div class="chips" id="nrWho" role="group" aria-label="Who is picked">
+        <button data-who="first" aria-pressed="true">🏆 First across the line</button>
+        <button data-who="last" aria-pressed="false">🙈 Last one down</button>
+      </div>
+      <div class="label">Course</div>
+      <select class="field wide" id="nrCourse" aria-label="Course"></select>
+      <p class="msg" id="nrMsg" role="status"></p>
+      <div class="row"><button class="go" id="nrGo">Race!</button><button class="ghost" id="nrBack">Back</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="backSheet" hidden>
+    <div class="card narrow wsetup" role="dialog" aria-labelledby="bkTitle">
+      <h1 id="bkTitle">Back a marble</h1>
+      <p class="tag">Pick the marble you think will win, then sit back and watch. No coins are risked.</p>
+      <div class="backgrid" id="bkGrid"></div>
+      <div class="wpay"><span>🥇 Wins: +150</span><span>🥈🥉 Podium: +50</span><span>Watching: +10</span></div>
+      <div class="label">Course</div>
+      <select class="field wide" id="bkCourse" aria-label="Course"></select>
+      <p class="msg" id="bkMsg" role="status"></p>
+      <div class="row"><button class="go" id="bkGo">Watch!</button><button class="ghost" id="bkBack">Back</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="watchRes" hidden>
+    <div class="card narrow results wres">
+      <h1 id="wTitle"></h1>
+      <p class="wq" id="wQ"></p>
+      <div class="wwin" id="wWin"></div>
+      <ol id="wList"></ol>
+      <div class="earn" id="wEarn"></div>
+      <p class="wshare-note" id="wNote" role="status"></p>
+      <div class="row">
+        <button class="go" id="wAgain">Race again</button>
+        <button class="ghost" id="wShare">Share result</button>
+        <button class="ghost" id="wDone">Done</button>
+      </div>
     </div>
   </div>
 
@@ -952,6 +1047,8 @@ HGSplash.show();
     <div class="card results">
       <h1 id="rTitle">Finished!</h1>
       <p class="tag" id="rSub"></p>
+      <button class="ghost clipbtn" id="rClip" hidden>🎬 Share clip</button>
+      <p class="clipnote" id="rClipNote" role="status"></p>
       <div class="earn" id="rEarn"></div>
       <div class="rateask" id="rRate" hidden><span>Enjoying Marble Mayhem? <span class="stars">★★★★★</span></span><button class="ghost small" id="rRateYes">Rate it</button><button class="ghost small" id="rRateNo">Not now</button></div>
       <div class="chal" id="rChal" hidden></div>
@@ -2616,6 +2713,7 @@ function createMarbles(netSetup) {
   const pdef = findMarble(selMarble);
   let roster = [pdef].concat(MARBLES.filter(d => d !== pdef).slice(0, 7));
   let pstats = playerStats();
+  if (watch) { roster = watch.roster; pstats = { steer: 1, push: 1, bump: 1, magnet: 1, coinMul: 1 }; }   // watching: everyone equal, the computer drives
   if (netSetup) {   // online: everyone builds the same grid in the same order; humans race with equal stats
     roster = netSetup.roster.map(e => { const d = findMarble(e.marble); return e.peer ? { ...d, name: e.name || d.name } : d; });
     netSetup.slots.forEach((sl, k) => { slots[k] = sl; });
@@ -2635,7 +2733,7 @@ function createMarbles(netSetup) {
     const m = {
       i, def, mesh, rider, idx, p: s.p.clone().addScaledVector(s.B, x).addScaledVector(s.N, R), v: new V3(),
       steer: 0, push: 0, contactT: -1, lastGood: idx, out: false, respawnAt: 0, finished: false, finishTime: 0,
-      respawns: 0, slowT: 0, aiT: 0, target: x, skill: 0.15 + r() * 0.45, player: i === playerIdx,
+      respawns: 0, slowT: 0, aiT: 0, target: x, skill: 0.15 + r() * 0.45, player: !watch && i === playerIdx,
       stats: i === playerIdx ? pstats : { steer: 1, push: 1, bump: 1 },
     };
     if (netSetup) {
@@ -2648,6 +2746,7 @@ function createMarbles(netSetup) {
   });
   const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.6, 12), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
   arrow.rotation.x = Math.PI; window.__arrow = arrow; scene.add(arrow);
+  watchLabels();
 }
 
 // ---------- physics ----------
@@ -2836,6 +2935,7 @@ function stepPhysics(dt) {
       m.finished = true; m.finishTime = raceTime; finishOrder.push(m);
       if (finishOrder.length <= 3 && !simulating) m.celebrateAt = performance.now() / 1000;
       if (m.player && !simulating) onPlayerFinish();
+      if (watch && !simulating) watchFinished(m);
     }
   }
   collideMarbles();
@@ -3168,6 +3268,8 @@ const store = {
   set(k, v) { try { localStorage.setItem('mm-' + k, JSON.stringify(v)); } catch (e) {} },
 };
 selTrack = store.get('track') ?? 0;
+// nothing saved yet means a brand-new player: their first race starts straight after the splash
+let firstRace = !['racesFinished', 'races', 'daily', 'marble', 'coins', 'track', 'hand'].some(k => store.get(k) != null), dailyAfterFirst = false;
 const econ = {
   coins: store.get('coins') ?? 150,      // a small welcome balance
   owned: store.get('owned') ?? [],
@@ -3631,7 +3733,7 @@ function goFullscreen() {
   try { d.requestFullscreen({ navigationUI: 'hide' }).then(lock, () => {}); } catch (e) {}
 }
 function startRace() {
-  if (askHand(startRace)) return;
+  if (!firstRace && askHand(startRace)) return;
   sfx.init(); goFullscreen();
   if (trial) { if (trial.used) endTrial(); else trial.used = true; }
   $('menu').hidden = true; $('results').hidden = true; $('podium').hidden = true; $('hud').hidden = false;
@@ -3640,9 +3742,11 @@ function startRace() {
   else if (!track || track.src !== TRACKS[selTrack]) loadTrack(selTrack);
   else { finishOrder = []; createMarbles(); }
   trackEvent('race_start', { track: track.def.id, mode: raceMode(), cup: gp ? gp.cup.id : '' });
+  if (firstRace) { for (const m of marbles) if (!m.player) m.skill *= 0.7; firstTips(); trackEvent('first_race_start', {}); }
   beginCountdown();
 }
 function beginCountdown() {
+  clip.reset();
   if (gateMesh) gateMesh.position.copy(gateMesh.userData.base);
   if (track.arena) resetArena(track);
   for (const b of track.boxes) b.back = track.arena ? ARENA.dropStart : 0;   // the clock restarts, so boxes must too
@@ -3652,6 +3756,7 @@ function beginCountdown() {
 function onPlayerFinish() {
   const me = marbles[playerIdx];
   const place = finishOrder.indexOf(me) + 1;
+  if (firstRace) { firstRace = false; dailyAfterFirst = true; toast(''); $('hToast').classList.remove('tip'); trackEvent('first_race_end', { place }); }
   trackEvent('race_end', { track: track.def.id, mode: raceMode(), place, seconds: Math.round(me.finishTime) });
   { const done = (store.get('racesFinished') || 0) + 1; store.set('racesFinished', done); setTimeout(() => remSchedule(!net && done >= 2), 3500); }
   showBanner(place === 1 ? 'You win!' : ordinal(place) + '!', place <= 3 ? 3 : 2.2, place <= 3 ? 'win p' + place : '');
@@ -3777,7 +3882,7 @@ $('btnPodiumDone').addEventListener('click', () => {
   if (unlockedNow.length && $('trophyReveal').hidden) setTimeout(showUnlocks, 450);
 });
 $('btnShop2').addEventListener('click', () => { state = 'menu'; $('results').hidden = true; $('hud').hidden = true; openShop(); });
-$('btnMenu').addEventListener('click', async () => { await money.maybeInterstitial(); if (net) leaveRoom(''); gp = null; dailyRun = null; careerReturn = false; state = 'menu'; $('results').hidden = true; $('hud').hidden = true; $('menu').hidden = false; renderMenu(); finishOrder = []; createMarbles(); });
+$('btnMenu').addEventListener('click', async () => { await money.maybeInterstitial(); if (net) leaveRoom(''); gp = null; dailyRun = null; careerReturn = false; state = 'menu'; $('results').hidden = true; $('hud').hidden = true; $('menu').hidden = false; renderMenu(); finishOrder = []; createMarbles(); if (dailyAfterFirst) { dailyAfterFirst = false; setTimeout(maybeDaily, 500); } });
 
 let shopTab = 'featured';
 function openShop(tab) { $('menu').hidden = true; $('shop').hidden = false; $('shopMsg').textContent = ''; if (typeof tab === 'string') shopTab = tab; renderShop(); }
@@ -4561,6 +4666,19 @@ function updateCelebration(rdt) {
   if (c.t > 6) celeb = null;
 }
 function toast(t) { $('hToast').textContent = t; $('hToast').hidden = !t; }
+// first race only: two short tips during the countdown and the opening seconds, then they get out of the way
+function firstTips() {
+  const steer = coarse ? 'Drag anywhere to steer' : 'Steer with ← → (or A D)';
+  const bump = coarse ? 'Tap BUMP to knock marbles off the track!' : 'Press Space to bump other marbles!';
+  const el = $('hToast'); el.classList.add('tip'); toast(steer);
+  let step = 0;
+  const tick = setInterval(() => {
+    const live = state === 'race' && marbles[playerIdx] && !marbles[playerIdx].finished;
+    if (!live && state !== 'countdown') { clearInterval(tick); if (el.classList.contains('tip')) { toast(''); el.classList.remove('tip'); } return; }
+    if (step === 0 && state === 'race' && raceTime > 4) { step = 1; toast(bump); }
+    else if (step === 1 && raceTime > 10) { clearInterval(tick); toast(''); el.classList.remove('tip'); }
+  }, 300);
+}
 
 addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -5045,6 +5163,11 @@ const sfx = (() => {
     init, prefs, tone, burst,
     duck(on) { ducked = on; apply(); },   // silence the game while a video ad plays
     get ctx() { return ctx; }, get musicBus() { return musicGain; },
+    tapStream() {   // the game's own sound as a stream, so a race clip carries it
+      if (!ctx || !ctx.createMediaStreamDestination) return null;
+      if (!this._tap) { this._tap = ctx.createMediaStreamDestination(); master.connect(this._tap); }
+      return this._tap.stream;
+    },
     setMusic(on) { prefs.music = on; store.set('music', on); if (musicGain) musicGain.gain.setTargetAtTime(on ? 0.34 : 0, ctx.currentTime, 0.2); },
     setSound(on) { prefs.sound = on; store.set('sound', on); if (sfxGain) sfxGain.gain.setTargetAtTime(on ? 0.8 : 0, ctx.currentTime, 0.05); },
     roll(speed, contact) { if (!roll) return; const t = ctx.currentTime; roll.g.gain.setTargetAtTime(contact ? clamp(speed / 30, 0, 1) * 0.2 : 0, t, 0.05); roll.bp.frequency.setTargetAtTime(220 + speed * 22, t, 0.1); },
@@ -5430,10 +5553,12 @@ function frame(now) {
   if (track) { updateCelebration(dt); update(dt * slowMo); }
   if (window.__cam) window.__cam(camera, track);   // test hook: preview shots pick their own camera
   if (!pause3D) renderer.render(scene, camera);
+  if (clip.rec) clip.draw();   // straight after the render, while the picture is still in the canvas
   requestAnimationFrame(frame);
 }
 function update(dt) {
   const S = track.S;
+  if (watch && state !== 'menu') playerIdx = watchFocus();
   const me = marbles[playerIdx];
   if (state === 'countdown') {
     const prev = Math.ceil(countdown);
@@ -5522,7 +5647,8 @@ function update(dt) {
   for (const { mesh, o } of bumperMeshes) { o.flash = Math.max(0, o.flash - dt * 4); mesh.material.emissiveIntensity = 0.15 + o.flash * 1.6; mesh.scale.setScalar(1 + o.flash * 0.15); }
   const arrow = window.__arrow;
   arrow.position.copy(me.p).add(new V3(0, (me.rider ? 2.2 : 1.3) + (me.megaT > 0 ? 0.5 : 0) + Math.sin(performance.now() / 200) * 0.12, 0));
-  arrow.visible = state !== 'menu';
+  arrow.visible = state !== 'menu' && !(watch && watch.kind === 'names');
+  if (watch) updateWatchLabels();
   // camera
   const s = S[me.idx];
   if (track.arena) { updateArena(track, dt); arenaCamera(dt, me); }
@@ -5596,6 +5722,7 @@ function update(dt) {
   sun.position.copy(me.p).add(new V3(25, 50, 15));
   sun.target.position.copy(me.p);
   chalHud();
+  clip.tick(me);
   // HUD
   $('hud').classList.toggle('over', state === 'done');
   if (state !== 'menu') {
@@ -5629,7 +5756,8 @@ function update(dt) {
     renderItemSlot(me);
     $('bumpCd').style.setProperty('--cd', (clamp(((me.bumpReadyAt || 0) - simTime) / (BUMP_COOLDOWN * me.stats.bump), 0, 1) * 100).toFixed(1));
     if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) { $('hBanner').hidden = true; $('hBanner').textContent = ''; } }
-    if (state === 'done' && raceTime > resultsShownAt) {
+    if (watch && state === 'done' && raceTime > resultsShownAt) { if (!watch.shown) { watch.shown = true; showWatchResults(); } }
+    else if (state === 'done' && raceTime > resultsShownAt) {
       if ($('results').hidden) { $('results').hidden = false; bumpEl.classList.remove('on'); checkUnlocks(); if (unlockedNow.length) setTimeout(showUnlocks, 900); }
       if (raceTime - lastResultsRender > 0.3) { renderResults(); lastResultsRender = raceTime; }
     }
@@ -5698,8 +5826,333 @@ async function shareChallenge(me, place) {
   catch (e) { note("Couldn't share from here."); }
 }
 
+// ---------- race clips: the finish, saved as a short video to share ----------
+// Recording starts by itself about 7 seconds before the followed marble reaches the line and stops 3.5 seconds
+// after it crosses, so only the finish is ever encoded (cheap on phones). Each frame of the 3D view is copied onto
+// a small portrait canvas with the game name, a caption and the store line, and that canvas is what gets recorded.
+// Where a phone can't record video, a picture of the finish is offered instead. Nothing is uploaded: the file only
+// leaves the phone if the player picks an app in the share menu.
+const clip = {
+  rec: null, chunks: [], blob: null, ext: 'mp4', still: null, caption: '', started: 0, lastDraw: 0, done: false, failed: false,
+  cv: null, g: null,
+  mime() {
+    if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) return null;
+    for (const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'])
+      try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
+    return null;
+  },
+  reset() {
+    if (this.rec) { try { this.rec.onstop = null; this.rec.stop(); } catch (e) {} }
+    this.rec = null; this.chunks = []; this.blob = null; this.still = null; this.caption = ''; this.done = false;
+    const b = $('rClip'); if (b) { b.hidden = true; b.textContent = '🎬 Share clip'; } const n = $('rClipNote'); if (n) n.textContent = '';
+  },
+  surface() {
+    const land = innerWidth > innerHeight;
+    const w = land ? 960 : 540, h = land ? 540 : 960;
+    if (!this.cv || this.cv.width !== w) { this.cv = document.createElement('canvas'); this.cv.width = w; this.cv.height = h; this.g = this.cv.getContext('2d'); }
+    return this.cv;
+  },
+  draw(force) {
+    const now = performance.now(); if (!force && now - this.lastDraw < 30) return; this.lastDraw = now;
+    const cv = this.surface(), g = this.g, W = cv.width, H = cv.height, src = renderer.domElement;
+    const k = Math.max(W / src.width, H / src.height), dw = src.width * k, dh = src.height * k;
+    g.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    const disp = getComputedStyle(document.documentElement).getPropertyValue('--display') || 'sans-serif';
+    // game name, top left
+    g.font = `400 ${Math.round(W * 0.06)}px ${disp}`; g.textBaseline = 'middle';
+    const t1 = 'Marble Mayhem', tw = g.measureText(t1).width, px = W * 0.035, py = H * 0.04;
+    g.fillStyle = 'rgba(10,14,34,0.62)'; this.pill(g, px, py, tw + W * 0.06, W * 0.1, W * 0.05); g.fill();
+    g.fillStyle = '#ffd23f'; g.fillText(t1, px + W * 0.03, py + W * 0.05);
+    // store line, bottom
+    g.font = `800 ${Math.round(W * 0.034)}px Nunito, system-ui, sans-serif`;
+    const t2 = 'Free on Google Play and the App Store', tw2 = g.measureText(t2).width;
+    g.fillStyle = 'rgba(10,14,34,0.62)'; this.pill(g, (W - tw2) / 2 - W * 0.04, H - H * 0.075, tw2 + W * 0.08, W * 0.075, W * 0.0375); g.fill();
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.fillText(t2, W / 2, H - H * 0.075 + W * 0.0375); g.textAlign = 'left';
+    // the finish caption, big in the middle
+    if (this.caption) {
+      g.font = `400 ${Math.round(W * 0.13)}px ${disp}`; g.textAlign = 'center';
+      g.lineWidth = W * 0.02; g.strokeStyle = 'rgba(40,20,0,0.85)'; g.strokeText(this.caption, W / 2, H * 0.3, W * 0.9);
+      g.fillStyle = '#ffd23f'; g.fillText(this.caption, W / 2, H * 0.3, W * 0.9); g.textAlign = 'left';
+    }
+  },
+  pill(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); },
+  start() {
+    const mime = this.mime(); if (!mime) return false;
+    try {
+      this.surface(); this.draw(true);
+      const stream = this.cv.captureStream(30);
+      const au = sfx.tapStream && sfx.tapStream();
+      if (au && /opus|mp4a|mp4$/.test(mime)) for (const t of au.getAudioTracks()) stream.addTrack(t);
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3500000 });
+      this.chunks = []; this.ext = /mp4/.test(mime) ? 'mp4' : 'webm';
+      rec.ondataavailable = e => { if (e.data && e.data.size) this.chunks.push(e.data); };
+      rec.onstop = () => {
+        if (this.rec !== rec) return;
+        this.rec = null;
+        const blob = new Blob(this.chunks, { type: mime.split(';')[0] }); this.chunks = [];
+        if (blob.size < 20000) return;
+        this.blob = blob; this.ready((performance.now() - this.started) / 1000);
+      };
+      rec.start(500); this.rec = rec; this.started = performance.now();
+      return true;
+    } catch (e) { this.failed = true; this.rec = null; return false; }
+  },
+  ready(secs) {
+    const b = $('rClip'); b.textContent = this.blob ? '🎬 Share clip' : '📸 Share picture'; b.hidden = false;
+    trackEvent('clip_ready', { kind: this.blob ? this.ext : 'png', secs: Math.round(secs || 0) });
+  },
+  // called every frame: starts near the line, captions the finish, stops after the celebration
+  tick(me) {
+    if (!me || simulating || track.arena || this.done || this.failed || state === 'menu' || state === 'countdown') return;
+    if (!this.rec && !me.finished && state === 'race') {
+      const left = (track.finishIdx - me.idx) * DS, v = Math.max(6, me.v.length());
+      if (left / v < 7 && left > 0) this.start();
+    }
+    if (me.finished && !this.caption) {
+      const place = finishOrder.indexOf(me) + 1;
+      this.caption = me.player ? (place === 1 ? 'WINNER!' : ordinal(place) + '!') : (place === 1 ? me.def.name + ' wins!' : me.def.name + ' ' + ordinal(place));
+    }
+    if (me.finished && raceTime > me.finishTime + 3.5) {
+      this.done = true;
+      if (this.rec) { try { this.rec.stop(); } catch (e) { this.rec = null; } }
+      else { this.draw(true); this.cv.toBlob(b => { if (b) { this.still = b; this.ready(0); } }, 'image/png'); }   // no video here: a picture of the finish instead
+    }
+  },
+  async share() {
+    const blob = this.blob || this.still; if (!blob) return;
+    const ext = this.blob ? this.ext : 'png', name = `marble-mayhem-${Date.now()}.${ext}`;
+    const text = 'Marble Mayhem: Downhill Dash 🏁 Free on Google Play and the App Store https://halfgridgames-ai.github.io/';
+    const P = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? Capacitor.Plugins : null;
+    const note = t => { $('rClipNote').textContent = t; };
+    trackEvent('share_tap', { what: this.blob ? 'clip' : 'picture' });
+    try {
+      if (P && P.Filesystem && P.Share) {
+        const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
+        const out = await P.Filesystem.writeFile({ path: name, data, directory: 'CACHE' });
+        await P.Share.share({ title: 'Marble Mayhem', text, files: [out.uri], dialogTitle: 'Share your clip' });
+        trackEvent('share_done', { what: this.blob ? 'clip' : 'picture' }); return;
+      }
+      const file = new File([blob], name, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text }); trackEvent('share_done', { what: this.blob ? 'clip' : 'picture' }); return;
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      note('Saved to your downloads.'); trackEvent('share_done', { what: 'download' });
+    } catch (e) {
+      if (e && (e.name === 'AbortError' || /cancel/i.test(e.message || ''))) return;
+      note("Couldn't share the clip. Try again.");
+    }
+  },
+};
+$('rClip').addEventListener('click', () => { sfx.ui(); clip.share(); });
+// ---------- watch modes: Name Race (let the marbles decide) and Back a marble ----------
+// Nobody steers: the computer drives every marble and the camera follows the one that matters.
+// Names typed for a Name Race stay on this device (saved locally for next time) and are never sent anywhere.
+let watch = null;
+const WATCH_PAY = [150, 50, 50];   // backing: 1st, 2nd, 3rd; anything else pays WATCH_SEEN
+const WATCH_SEEN = 10;
+const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function watchPickMarbles(n) {   // n different looks, a fresh mix each time
+  const pool = MARBLES.slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, n);
+}
+function watchCourses(sel) {
+  const opts = TRACKS.map((t, i) => ({ t, i })).filter(o => !o.t.arena && !o.t.randomFrom);
+  $(sel).innerHTML = `<option value="-1">🎲 Surprise me</option>` + opts.map(o => `<option value="${o.i}">${escHtml(o.t.name)} (${o.t.diff})</option>`).join('');
+  const saved = store.get('watchCourse'); $(sel).value = String(saved != null && TRACKS[saved] ? saved : -1);
+}
+function watchTrack(v) {
+  const i = +v; if (i >= 0 && TRACKS[i]) return i;
+  const pool = TRACKS.map((t, k) => k).filter(k => !TRACKS[k].arena && !TRACKS[k].randomFrom && TRACKS[k].diff !== 'Hard');
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+// --- Name Race set-up ---
+let nrWho = 'first';
+function openNames() {
+  const saved = store.get('nrNames') || [];
+  const looks = watchPickMarbles(8);
+  $('nrNames').innerHTML = looks.map((d, k) => `<label class="nrname"><i style="background:${dotBg(d)}" aria-hidden="true"></i><input class="field" data-k="${k}" maxlength="12" placeholder="Name ${k + 1}" autocomplete="off" aria-label="Name ${k + 1}"></label>`).join('');
+  $('nrNames').querySelectorAll('input').forEach((el, k) => { el.value = saved[k] || ''; });
+  $('nrNames').dataset.looks = looks.map(d => d.id).join(',');
+  $('nrQ').value = store.get('nrQ') || '';
+  nrWho = store.get('nrWho') === 'last' ? 'last' : 'first';
+  $('nrWho').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.who === nrWho)));
+  watchCourses('nrCourse'); $('nrMsg').textContent = '';
+  $('namesSheet').hidden = false;
+}
+$('nrWho').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.ui(); nrWho = b.dataset.who; $('nrWho').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+$('tabNames').addEventListener('click', () => { sfx.init(); sfx.ui(); openNames(); });
+$('nrBack').addEventListener('click', () => { sfx.ui(); $('namesSheet').hidden = true; });
+$('nrGo').addEventListener('click', () => {
+  const all = [...$('nrNames').querySelectorAll('input')].map(el => el.value.trim().replace(/\s+/g, ' ').slice(0, 12));
+  const looks = $('nrNames').dataset.looks.split(',').map(findMarble);
+  const picked = all.map((n, k) => ({ n, d: looks[k] })).filter(o => o.n);
+  if (picked.length < 2) { $('nrMsg').textContent = 'Type at least two names.'; sfx.nope && sfx.nope(); return; }
+  const lower = picked.map(o => o.n.toLowerCase());
+  if (new Set(lower).size !== lower.length) { $('nrMsg').textContent = 'Two names are the same. Make each one different.'; return; }
+  const q = $('nrQ').value.trim().replace(/\s+/g, ' ').slice(0, 40);
+  store.set('nrNames', all); store.set('nrQ', q); store.set('nrWho', nrWho); store.set('watchCourse', +$('nrCourse').value);
+  sfx.ui(); $('namesSheet').hidden = true;
+  startWatch({ kind: 'names', who: nrWho, q, course: +$('nrCourse').value, roster: picked.map(o => ({ ...o.d, name: o.n, typed: true })) });
+});
+// --- Back a marble set-up ---
+let bkPick = 0, bkRoster = [];
+function openBack() {
+  bkRoster = watchPickMarbles(8); bkPick = -1;
+  $('bkGrid').innerHTML = bkRoster.map((d, k) => `<button data-k="${k}" aria-pressed="false"><i style="background:${dotBg(d)}" aria-hidden="true"></i>${escHtml(d.name)}</button>`).join('');
+  watchCourses('bkCourse'); $('bkMsg').textContent = '';
+  $('backSheet').hidden = false;
+}
+$('bkGrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.ui(); bkPick = +b.dataset.k; $('bkGrid').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('bkMsg').textContent = ''; });
+$('tabBack').addEventListener('click', () => { sfx.init(); sfx.ui(); openBack(); });
+$('bkBack').addEventListener('click', () => { sfx.ui(); $('backSheet').hidden = true; });
+$('bkGo').addEventListener('click', () => {
+  if (bkPick < 0) { $('bkMsg').textContent = 'Tap the marble you want to back.'; return; }
+  store.set('watchCourse', +$('bkCourse').value);
+  sfx.ui(); $('backSheet').hidden = true;
+  startWatch({ kind: 'back', pick: bkPick, course: +$('bkCourse').value, roster: bkRoster.slice() });
+});
+// --- the race ---
+function startWatch(w) {
+  watch = { ...w, shown: false, focus: w.kind === 'back' ? w.pick : 0 };
+  dailyRun = null; gp = null; careerReturn = false; trial = null;
+  selTrack = watchTrack(w.course);
+  sfx.init(); goFullscreen();
+  $('menu').hidden = true; $('results').hidden = true; $('watchRes').hidden = true; $('hud').hidden = false;
+  $('hud').classList.add('watching'); $('hud').classList.toggle('wnames', w.kind === 'names');
+  playerIdx = watch.focus;
+  if (!track || track.src !== TRACKS[selTrack]) loadTrack(selTrack); else { finishOrder = []; createMarbles(); }
+  const hw = $('hWatch'); hw.hidden = false;
+  if (w.kind === 'names') hw.innerHTML = `${escHtml(w.q || (w.who === 'last' ? 'Who comes last?' : 'Who wins?'))}<small>${w.who === 'last' ? 'Last one down is picked' : 'First across the line is picked'} · ${escHtml(track.def.name)}</small>`;
+  else hw.innerHTML = `Backing ${escHtml(w.roster[w.pick].name)}<small>${escHtml(track.def.name)}</small>`;
+  trackEvent(w.kind === 'names' ? 'name_race_start' : 'back_start', w.kind === 'names' ? { n: w.roster.length, who: w.who, q: w.q ? 1 : 0, track: track.def.id } : { marble: w.roster[w.pick].id, track: track.def.id });
+  beginCountdown();
+}
+// who the camera follows: your backed marble, the leader, or (when the last one is picked) the back marker
+function watchFocus() {
+  const w = watch, ms = marbles; if (!ms.length) return 0;
+  if (w.kind === 'back') return Math.min(w.pick, ms.length - 1);
+  if (w.hero != null) return w.hero;
+  let cur = ms[w.focus] || ms[0];
+  const live = ms.filter(m => !m.finished);
+  if (w.who === 'first') {
+    const lead = live.length ? live.reduce((a, b) => (b.idx > a.idx ? b : a)) : cur;
+    if (cur.finished || cur.out || lead.idx > cur.idx + 3 / DS) cur = lead;
+  } else if (live.length) {
+    const back = live.reduce((a, b) => (b.idx < a.idx ? b : a));
+    if (cur.finished || back.idx < cur.idx - 3 / DS) cur = back;
+  }
+  w.focus = cur.i; return cur.i;
+}
+function watchFinished(m) {
+  const w = watch; if (w.hero != null) return;
+  let hero = null;
+  if (w.kind === 'back' && m.i === w.pick) hero = m;
+  else if (w.kind === 'names' && w.who === 'first' && finishOrder.length === 1) hero = m;
+  else if (w.kind === 'names' && w.who === 'last') { const left = marbles.filter(o => !o.finished); if (left.length === 1) hero = left[0]; }
+  if (!hero) return;
+  w.hero = hero.i; playerIdx = hero.i; state = 'done';
+  const place = finishOrder.indexOf(hero) + 1;
+  if (w.kind === 'names' && w.who === 'last') { showBanner(hero.def.name + '!', 3, 'win p3'); sfx.finish(false); emit(hero.p, 60, { color: '#ff6f6f', speed: 7, up: 0.8, life: 1.2, grav: 0.6 }); }
+  else {
+    showBanner(w.kind === 'back' ? (place === 1 ? 'Your pick wins!' : `${ordinal(place)}!`) : hero.def.name + ' wins!', 3, place <= 3 ? 'win p' + place : '');
+    sfx.finish(place <= 3); emit(hero.p, place <= 3 ? 160 : 60, { rainbow: true, speed: 9, up: 0.8, life: 1.4, grav: 0.6 });
+    if (place <= 3) startCelebration(hero, place);
+  }
+  resultsShownAt = raceTime + 3;
+}
+function watchOrder() {
+  const order = finishOrder.concat(marbles.filter(m => !m.finished).sort((a, b) => b.idx - a.idx));
+  const hero = marbles[watch.hero];
+  // when the last one is picked, they go to the bottom even if the others are still rolling home
+  if (watch.kind === 'names' && watch.who === 'last' && hero) return order.filter(m => m !== hero).concat(hero);
+  return order;
+}
+function showWatchResults() {
+  const w = watch, hero = marbles[w.hero], order = watchOrder(), place = order.indexOf(hero) + 1;
+  let earn = '';
+  if (w.kind === 'back') {
+    const pay = WATCH_PAY[place - 1] || WATCH_SEEN;
+    econ.coins += pay; econ.save();
+    earn = `<div><span>${place <= 3 ? ordinal(place) + ' place' : 'Thanks for watching'}</span><span>+${pay}</span></div><div class="tot"><span>Earned</span><span><i class="coin"></i>${pay}</span></div>`;
+    trackEvent('back_end', { marble: hero.def.id, place, track: track.def.id });
+  } else trackEvent('name_race_end', { n: marbles.length, who: w.who, track: track.def.id });
+  const last = w.kind === 'names' && w.who === 'last';
+  $('wTitle').textContent = w.kind === 'back' ? (place === 1 ? 'Your pick won!' : `Your pick came ${ordinal(place)}`) : last ? 'The marbles have spoken' : 'We have a winner!';
+  $('wQ').textContent = w.kind === 'names' ? (w.q || '') : `${track.def.name}`;
+  $('wQ').hidden = !$('wQ').textContent;
+  $('wWin').className = 'wwin' + (last ? ' last' : '');
+  $('wWin').innerHTML = `<i style="background:${dotBg(hero.def)}" aria-hidden="true"></i><span><small>${last ? '🙈 Last one down' : w.kind === 'back' ? 'You backed' : '🏆 First across the line'}</small><b>${escHtml(hero.def.name)}</b></span>`;
+  $('wList').innerHTML = order.map((m, k) => `<li class="${m === hero ? 'me' : ''}"><span class="pl">${k + 1}</span><i style="background:${dotBg(m.def)}"></i><span>${escHtml(m.def.name)}</span><span>${m.finished ? fmt(m.finishTime) : '–'}</span></li>`).join('');
+  $('wEarn').innerHTML = earn; $('wEarn').hidden = !earn; $('wNote').textContent = '';
+  $('wShare').hidden = w.kind !== 'names';
+  $('watchRes').hidden = false;
+}
+function watchShareText() {
+  const w = watch, hero = marbles[w.hero], order = watchOrder();
+  const medal = k => ['🥇', '🥈', '🥉'][k] || `${k + 1}.`;
+  const lines = [`🎉 Marble Mayhem Name Race${w.q ? ': ' + w.q : ''}`, w.who === 'last' ? `🙈 ${hero.def.name} came last!` : `🏆 ${hero.def.name} wins!`, ''];
+  order.forEach((m, k) => lines.push(`${medal(k)} ${m.def.name}`));
+  lines.push('', 'Let the marbles decide: https://halfgridgames-ai.github.io/');
+  return lines.join('\n');
+}
+async function watchShare() {
+  const text = watchShareText();
+  const Sh = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Share;
+  try {
+    if (Sh && Sh.share) { await Sh.share({ text, dialogTitle: 'Share the result' }); trackEvent('share_done', { what: 'name_race_text' }); return; }
+    if (navigator.share) { await navigator.share({ text }); trackEvent('share_done', { what: 'name_race_text' }); return; }
+  } catch (e) { if (e && (e.name === 'AbortError' || /cancel/i.test(e.message || ''))) return; }
+  try { await navigator.clipboard.writeText(text); $('wNote').textContent = 'Result copied. Paste it into a chat.'; trackEvent('share_done', { what: 'name_race_copy' }); }
+  catch (e) { $('wNote').textContent = "Couldn't share from here."; }
+}
+$('wShare').addEventListener('click', () => { sfx.ui(); trackEvent('share_tap', { what: 'name_race' }); watchShare(); });
+function endWatch(again) {
+  const w = watch;
+  $('watchRes').hidden = true; $('hWatch').hidden = true;
+  if (again) {   // same names (or the same eight marbles), a fresh course if it was a surprise
+    startWatch({ kind: w.kind, who: w.who, q: w.q, course: w.course, pick: w.pick, roster: w.roster });
+    return;
+  }
+  watch = null; celeb = null; slowMo = 1;
+  $('hud').classList.remove('watching', 'wnames');
+  state = 'menu'; $('hud').hidden = true; $('menu').hidden = false; playerIdx = 0;
+  finishOrder = []; createMarbles(); renderMenu();
+}
+$('wAgain').addEventListener('click', async () => { sfx.ui(); await money.maybeInterstitial(); endWatch(true); });
+$('wDone').addEventListener('click', async () => { sfx.ui(); await money.maybeInterstitial(); endWatch(false); });
+// floating name tags over each marble, so everyone watching knows who is who
+let labelSprites = [];
+function watchLabels() {
+  for (const sp of labelSprites) { scene.remove(sp); sp.material.map.dispose(); sp.material.dispose(); }
+  labelSprites = [];
+  if (!watch) return;
+  for (const m of marbles) {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 80; const g = c.getContext('2d');
+    g.font = '900 40px Nunito, system-ui, sans-serif';
+    const tw = Math.min(296, g.measureText(m.def.name).width + 40), x0 = (320 - tw) / 2;
+    g.fillStyle = 'rgba(10,14,34,0.78)'; g.beginPath(); g.roundRect ? g.roundRect(x0, 8, tw, 60, 30) : g.rect(x0, 8, tw, 60); g.fill();
+    g.lineWidth = 6; g.strokeStyle = m.def.color || '#ffffff'; g.stroke();
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.def.name, 160, 40, 270);
+    const tex = new THREE.CanvasTexture(c);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+    sp.scale.set(3.2, 0.8, 1); sp.renderOrder = 20; sp.userData.m = m; scene.add(sp); labelSprites.push(sp);
+  }
+}
+function updateWatchLabels() {
+  for (const sp of labelSprites) {
+    const m = sp.userData.m;
+    sp.visible = state !== 'menu' && !m.out && !(track.arena && m.elim);
+    sp.position.copy(m.p); sp.position.y += (m.rider ? 2.5 : 1.45) + (m.megaT > 0 ? 0.6 : 0);
+    const d = sp.position.distanceTo(camera.position), k = clamp(d / 14, 0.75, 2.2);
+    sp.scale.set(3.2 * k * 0.55, 0.8 * k * 0.55, 1);
+  }
+}
+
 // headless test hook: run a full race with every marble on autopilot
-window.__dbg = { econ, TRACKS, buildTrack, randomCourse, DS, live: () => ({ marbles, track, state, raceTime, chunks: trackChunks, me: marbles[playerIdx] }),
+window.__dbg = { econ, clip, TRACKS, buildTrack, randomCourse, DS, live: () => ({ marbles, track, state, raceTime, chunks: trackChunks, me: marbles[playerIdx] }),
   items: { dropBanana, launchBee, beeTarget, useItem, raceOrder, giveItem, niceHit },
   career: { gp: () => gp, showPodium, store, page: () => careerPage, reveal: showTrophyReveal, CUPS, paused: () => pause3D } };
 window.__simRace = (ti, maxT = 150, seed) => {
@@ -5733,7 +6186,15 @@ if (mode === 'survival') selTrack = ARENA_IDX; else if (TRACKS[selTrack].arena) 
 renderMenu();
 loadTrack(selTrack);
 if (challenge) { money.init(); setTimeout(startChallenge, 2600); }   // opened from a friend's Daily Race link: race it straight away
-else money.init().then(() => setTimeout(maybeDaily, 600));
+else if (firstRace) {
+  // a brand-new player goes straight into an easy race once the splash ends: no menus, no pop-ups first.
+  // The thumb question waits for their second race and the daily reward waits until they reach the menu.
+  selTrack = 0; mode = 'single'; gp = null;
+  document.addEventListener('pointerdown', () => sfx.init(), { once: true, capture: true });
+  const go = () => { window.__afterSplash = null; if (state === 'menu' && firstRace) startRace(); };
+  if (window.__splashDone) setTimeout(go, 50); else { window.__afterSplash = go; setTimeout(go, 6000); }
+  money.init();
+} else money.init().then(() => setTimeout(maybeDaily, 600));
 requestAnimationFrame(frame);
 })();
 </script>
