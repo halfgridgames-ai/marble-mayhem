@@ -114,6 +114,7 @@ kbd { font-family: var(--body); font-weight: 800; background: rgba(255,255,255,0
 #mini { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 150px; height: 150px; background: var(--panel); border-radius: 14px; }
 .banner { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-family: var(--display); font-size: clamp(48px, 14vw, 120px); color: var(--gold); text-shadow: 0 6px 0 #b3701a, 0 10px 30px rgba(0,0,0,0.4); white-space: nowrap; }
 .toast { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); background: var(--panel); border-radius: 12px; padding: 8px 16px; font-weight: 800; color: var(--danger); }
+.toast.tip { color: var(--ink); font-size: 17px; top: 30%; white-space: nowrap; }
 .hint { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); font-size: 13px; color: var(--ink); background: var(--panel); padding: 5px 12px; border-radius: 10px; white-space: nowrap; }
 .joy { position: absolute; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 136px; height: 136px; border-radius: 50%; background: rgba(20,28,58,0.5); border: 2px solid var(--line); pointer-events: auto; touch-action: none; }
 .joy::before { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.18); }
@@ -579,6 +580,44 @@ button.ccount { color: var(--ink); cursor: pointer; }
 .mini small { font-size: 11px; font-weight: 800; opacity: 0.92; line-height: 1.2; }
 .mini.m-single { --mc1: #ff9a3c; --mc2: #e2513a; } .mini.m-surv { --mc1: #c05cff; --mc2: #ff3d9a; } .mini.m-online { --mc1: #39c6ff; --mc2: #3a6cf0; }
 .gpticket:active, .mini:active { transform: translateY(2px); }
+/* world league */
+.worldbtn { border: 0; border-radius: 12px; padding: 7px 11px; background: rgba(57,198,255,0.16); border: 1px solid rgba(57,198,255,0.5); color: var(--ink); font-weight: 900; font-size: 14px; white-space: nowrap; }
+.lbcard h1 { margin-bottom: 2px; }
+.lbme { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; font-weight: 800; flex-wrap: wrap; }
+.lbme b { font-family: var(--display); font-weight: 400; font-size: 20px; }
+.lbtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: rgba(255,255,255,0.06); border-radius: 12px; padding: 4px; margin-bottom: 10px; }
+.lbtabs button { border: 0; border-radius: 9px; padding: 8px 0; background: none; color: var(--ink-dim); font-weight: 900; font-size: 13px; }
+.lbtabs button[aria-selected="true"] { background: linear-gradient(160deg, #ffd23f, #f2a200); color: #3a2300; }
+.lblist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; min-height: 120px; }
+.lblist li { display: grid; grid-template-columns: 2.6em 1.6em minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,0.04); font-weight: 800; font-size: 14px; }
+.lblist li.me { background: rgba(255,197,49,0.2); outline: 2px solid var(--gold); position: sticky; bottom: 0; }
+.lblist li .r { color: var(--ink-dim); text-align: right; font-variant-numeric: tabular-nums; }
+.lblist li .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lblist li .v { font-variant-numeric: tabular-nums; color: var(--gold); }
+.lbnote { font-size: 13px; color: var(--ink-dim); margin: 8px 0 0; }
+.rleague { margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: rgba(57,198,255,0.1); font-weight: 800; font-size: 14px; }
+.rleague:empty { display: none; }
+.dot.trail { border-radius: 50%; position: relative; }
+.dot.trail::after { content: ''; position: absolute; right: 70%; top: 30%; width: 120%; height: 40%; border-radius: 99px; background: var(--tg); opacity: 0.85; filter: blur(1px); }
+.invrow { margin: 6px 0 2px; } .invbtn { font-size: 19px; padding: 10px 22px; }
+.invnote { min-height: 0; margin: 4px 0; font-size: 13px; font-weight: 800; color: var(--mint); } .invnote:empty { display: none; }
+/* Daily Race challenge: the friend's time to beat, and the share button */
+.chal { margin: 10px 0 6px; padding: 12px 14px; border-radius: 16px; background: rgba(57,198,255,0.1); border: 2px solid rgba(57,198,255,0.4); }
+.chal .cv { font-family: var(--display); font-size: 22px; line-height: 1.1; }
+.chal .cv.won { color: var(--mint); } .chal .cv.lost { color: #ffb36b; }
+.chal .sub { margin: 4px 0 8px; }
+.chal .row { margin-top: 6px; }
+.chal .cbtn { width: 100%; font-size: 17px; }
+.chal .stores { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.chal .stores a { flex: 1; min-width: 130px; text-align: center; text-decoration: none; background: #0b0f1e; color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 12px; padding: 9px 10px; font-weight: 800; font-size: 14px; }
+.chal .note { min-height: 1.2em; font-size: 13px; color: var(--mint); font-weight: 800; margin: 6px 0 0; }
+#hud .hchal { position: absolute; left: 50%; top: calc(var(--top) + 150px); transform: translateX(-50%); background: rgba(8,12,30,0.8); border: 2px solid rgba(57,198,255,0.6); border-radius: 14px; padding: 6px 14px; font-family: var(--display); font-size: 19px; white-space: nowrap; z-index: 3; }
+@media (max-width: 640px) { #hud .hchal { top: calc(var(--top) + 112px); font-size: 16px; } }
+.ghost.clipbtn:not([hidden]) { display: block; } .ghost.clipbtn { width: 100%; margin: 4px 0 8px; border-color: var(--gold); color: var(--gold); font-size: 17px; animation: clipin 0.5s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes clipin { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.clipnote { min-height: 0; margin: 4px 0 0; font-size: 13px; font-weight: 800; color: var(--mint); }
+.clipnote:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .ghost.clipbtn { animation: none; } }
 /* party row on the home screen: Name Race and Back a marble */
 .partyrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .pbtn { position: relative; border: 0; border-radius: 14px; padding: 8px 10px 8px 44px; min-height: 52px; text-align: left; color: #fff; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 4px 0 rgba(0,0,0,0.28); background: linear-gradient(150deg, var(--mc1), var(--mc2)); overflow: hidden; }
@@ -781,7 +820,7 @@ textarea.field { resize: vertical; min-height: 64px; font: inherit; }
     }
   };
 })();
-HGSplash.show();
+HGSplash.show({ onDone: function () { window.__splashDone = true; if (window.__afterSplash) window.__afterSplash(); } });
 </script>
 <!-- /hg-splash -->
 
@@ -803,6 +842,7 @@ HGSplash.show();
     <div class="toast" id="hToast" hidden></div>
     <div class="hitpop" id="hHit" hidden></div>
     <div class="mpop" id="hMission" hidden></div>
+    <div class="hchal" id="hChal" hidden></div>
     <div class="hwatch" id="hWatch" hidden></div>
     <div class="hint" id="hHint">Steer <kbd>←</kbd> <kbd>→</kbd> · Nudge <kbd>↑</kbd> · Brake <kbd>↓</kbd> · Bump <kbd>Space</kbd> · Item <kbd>E</kbd> · Camera <kbd>C</kbd></div>
     <div class="joyzone" id="joyZone" aria-hidden="true"></div>
@@ -813,7 +853,7 @@ HGSplash.show();
   <div class="overlay" id="menu" data-view="home">
     <!-- home: everything on one screen, the 3D course shows through behind it -->
     <div class="card mhome" id="menuHome">
-      <div class="mtop"><button class="walletbtn" id="menuWallet" aria-label="Coins. Open the shop to get more"></button><span class="sp"></span><span id="worldSlot"></span><button class="topshop" id="btnShop">Shop<i class="badge" id="shopDot" hidden></i></button><button class="ib" id="btnSettings" aria-label="Settings">⚙</button></div>
+      <div class="mtop"><button class="walletbtn" id="menuWallet" aria-label="Coins. Open the shop to get more"></button><span class="sp"></span><span id="worldSlot"><button class="worldbtn" id="btnWorld" hidden aria-label="World league">🌍 <span id="worldRank">League</span></button></span><button class="topshop" id="btnShop">Shop<i class="badge" id="shopDot" hidden></i></button><button class="ib" id="btnSettings" aria-label="Settings">⚙</button></div>
       <h1 class="mtitle">Marble Mayhem<small class="subtitle">Downhill Dash</small></h1>
       <button class="showcase" id="homeMine" aria-label="Change marble"></button>
       <button class="shopbanner slim" id="menuShop"></button>
@@ -853,6 +893,8 @@ HGSplash.show();
         </div>
         <div id="onIn" hidden>
           <div class="roomcode"><span class="sub" id="onRoomKind">Room code</span><b id="onRoom"></b></div>
+          <div class="row invrow"><button class="go invbtn" id="onInvite">📨 Send invite link</button></div>
+          <p class="invnote" id="onInvNote" role="status"></p>
           <div class="label">Players</div>
           <ol class="players" id="onPlayers"></ol>
           <p class="sub" id="onHint"></p>
@@ -893,7 +935,8 @@ HGSplash.show();
         <p class="tag">Win races and pick up coins on the track to earn more. Harder courses pay more. <span class="sub" id="storeNote"></span></p>
         <div class="shoplist" id="shopStore"></div>
       </div>
-      <div class="shoptab" data-pane="upgrades"><p class="tag">Upgrades work with every marble.</p><div class="shoplist" id="shopUpg"></div></div>
+      <div class="shoptab" data-pane="upgrades"><p class="tag">Upgrades work with every marble.</p><div class="shoplist" id="shopUpg"></div>
+        <div class="sectionhead" style="--rc:#ffd23f"><i></i>Trails</div><p class="tag">A trail follows your marble in every race (and shows in your clips). Bought with coins.</p><div class="shoplist" id="shopTrails"></div></div>
       <div class="row"><button class="go" id="btnShopBack">Back</button><button class="ghost small" id="btnRestore" hidden>Restore purchases</button></div>
     </div>
   </div>
@@ -909,6 +952,18 @@ HGSplash.show();
       <p class="tag">Real video ads play here in the Android app. This is a stand-in so the reward flow can be tried.</p>
       <div class="adbar"><i id="adFill"></i></div>
       <div class="row"><button class="ghost" id="adSkip">Close without reward</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="world" hidden>
+    <div class="card narrow lbcard" role="dialog" aria-labelledby="lbTitle">
+      <h1 id="lbTitle">🌍 World league</h1>
+      <div class="lbme"><span id="lbMe"></span><button class="ghost small" id="lbName">Change name</button></div>
+      <div class="lbtabs" role="tablist"><button role="tab" data-lb="week">This week</button><button role="tab" data-lb="all">All time</button><button role="tab" data-lb="rec">Course records</button></div>
+      <select class="field" id="lbCourse" aria-label="Course" hidden style="width:100%;margin-bottom:8px"></select>
+      <ol class="lblist" id="lbList"></ol>
+      <p class="lbnote" id="lbNote"></p>
+      <div class="row"><button class="go" id="lbDone">Done</button></div>
     </div>
   </div>
 
@@ -1019,6 +1074,7 @@ HGSplash.show();
       <h1>Settings</h1>
       <div class="setlist">
         <button class="ghost rate" id="sRate"><span class="ic" aria-hidden="true">★</span>Rate Marble Mayhem</button>
+        <button class="ghost" id="sBuzz" hidden><span class="ic" aria-hidden="true">📳</span><span id="sBuzzTxt">Vibration: on</span></button>
         <button class="ghost" id="sHand" hidden><span class="ic" aria-hidden="true">⇄</span><span id="sHandTxt">Controls: steer with right thumb</span></button>
         <button class="ghost" id="sAds" hidden><span class="ic" aria-hidden="true">🛡</span>Ad privacy choices</button>
         <button class="ghost" id="sPrivacy"><span class="ic" aria-hidden="true">🔒</span>Privacy policy</button>
@@ -1079,8 +1135,12 @@ HGSplash.show();
     <div class="card results">
       <h1 id="rTitle">Finished!</h1>
       <p class="tag" id="rSub"></p>
+      <button class="ghost clipbtn" id="rClip" hidden>🎬 Share clip</button>
+      <p class="clipnote" id="rClipNote" role="status"></p>
       <div class="earn" id="rEarn"></div>
+      <p class="rleague" id="rLeague"></p>
       <div class="rateask" id="rRate" hidden><span>Enjoying Marble Mayhem? <span class="stars">★★★★★</span></span><button class="ghost small" id="rRateYes">Rate it</button><button class="ghost small" id="rRateNo">Not now</button></div>
+      <div class="chal" id="rChal" hidden></div>
       <ol id="rList"></ol>
       <div class="board" id="rBoard" hidden></div>
       <div id="rCup" hidden><div class="label" id="rCupTitle"></div><ol id="rCupList" class="cupl"></ol></div>
@@ -3297,6 +3357,8 @@ const store = {
   set(k, v) { try { localStorage.setItem('mm-' + k, JSON.stringify(v)); } catch (e) {} },
 };
 selTrack = store.get('track') ?? 0;
+// nothing saved yet means a brand-new player: their first race starts straight after the splash
+let firstRace = !['racesFinished', 'races', 'daily', 'marble', 'coins', 'track', 'hand'].some(k => store.get(k) != null), dailyAfterFirst = false;
 const econ = {
   coins: store.get('coins') ?? 150,      // a small welcome balance
   owned: store.get('owned') ?? [],
@@ -3760,7 +3822,7 @@ function goFullscreen() {
   try { d.requestFullscreen({ navigationUI: 'hide' }).then(lock, () => {}); } catch (e) {}
 }
 function startRace() {
-  if (askHand(startRace)) return;
+  if (!firstRace && askHand(startRace)) return;
   sfx.init(); goFullscreen();
   if (trial) { if (trial.used) endTrial(); else trial.used = true; }
   $('menu').hidden = true; $('results').hidden = true; $('podium').hidden = true; $('hud').hidden = false;
@@ -3769,9 +3831,11 @@ function startRace() {
   else if (!track || track.src !== TRACKS[selTrack]) loadTrack(selTrack);
   else { finishOrder = []; createMarbles(); }
   trackEvent('race_start', { track: track.def.id, mode: raceMode(), cup: gp ? gp.cup.id : '' });
+  if (firstRace) { for (const m of marbles) if (!m.player) m.skill *= 0.7; firstTips(); trackEvent('first_race_start', {}); }
   beginCountdown();
 }
 function beginCountdown() {
+  clip.reset();
   if (gateMesh) gateMesh.position.copy(gateMesh.userData.base);
   if (track.arena) resetArena(track);
   for (const b of track.boxes) b.back = track.arena ? ARENA.dropStart : 0;   // the clock restarts, so boxes must too
@@ -3781,11 +3845,18 @@ function beginCountdown() {
 function onPlayerFinish() {
   const me = marbles[playerIdx];
   const place = finishOrder.indexOf(me) + 1;
+  if (firstRace) { firstRace = false; dailyAfterFirst = true; toast(''); $('hToast').classList.remove('tip'); trackEvent('first_race_end', { place }); }
   trackEvent('race_end', { track: track.def.id, mode: raceMode(), place, seconds: Math.round(me.finishTime) });
   { const done = (store.get('racesFinished') || 0) + 1; store.set('racesFinished', done); setTimeout(() => remSchedule(!net && done >= 2), 3500); }
   showBanner(place === 1 ? 'You win!' : ordinal(place) + '!', place <= 3 ? 3 : 2.2, place <= 3 ? 'win p' + place : '');
   sfx.finish(place <= 3); emit(me.p, place <= 3 ? 160 : 60, { rainbow: true, speed: 9, up: 0.8, life: 1.4, grav: 0.6 });
   if (place <= 3) startCelebration(me, place);
+  buzz(place <= 3 ? 'win' : 'medium');
+  if (photo && photo.on && !photo.called) {
+    photo.called = true; const gap = finishGap(me);
+    if (gap < 0.3) { toast(`Photo finish! ${gap.toFixed(2)} s in it!`); setTimeout(() => toast(''), 1800); }
+    trackEvent('photo_finish', { place, gap: Math.round(gap * 100) });
+  }
   setTimeout(() => money.startAds(), 1500);   // ads (and the consent form where the law needs one) start after the first race
   const key = 'best-' + track.def.id, best = store.get(key);
   me.newBest = !track.def.randomFrom && (!best || me.finishTime < best);
@@ -3798,7 +3869,7 @@ function onPlayerFinish() {
   if (me.newBest) lines.push(['New best time', 30]);
   if (dailyRun) {
     if (dailyRun.twist.coin) lines.push([`${dailyRun.twist.name}: coins doubled`, lines.reduce((a, l) => a + l[1], 0)]);
-    if (!dailyRaceDone()) {
+    if (!dailyRaceDone() && dailyRun.day === today()) {   // a friend's challenge from another day replays that course but pays no daily bonus
       lines.push([place <= 3 ? `Daily Race podium bonus` : 'Daily Race finished', place <= 3 ? DR_PAY[place - 1] : DR_FINISH]);
       store.set('dailyRaceDay', today()); store.set('dailyRaces', (store.get('dailyRaces') || 0) + 1);
       trackEvent('daily_race_end', { track: track.def.id, twist: dailyRun.twist.id, place });
@@ -3808,6 +3879,7 @@ function onPlayerFinish() {
   econ.coins += total; econ.save();
   me.payout = { lines, mul, total };
   me.askRate = rating.shouldAsk(place);
+  $('rLeague').textContent = ''; league.race(place, gp ? gp.cup.diff : track.src.diff, me);
   mission('race'); if (place <= 3) mission('podium'); if (place === 1) mission('win'); if (!me.respawns) mission('clean');
   if (gp) mission('gp'); if ((gp ? gp.cup.diff : track.src.diff) === 'Hard') mission('hard'); if (me.newBest && !track.def.randomFrom) mission('best');
   state = 'done'; resultsShownAt = raceTime + (place <= 3 ? 3 : 2.2);   // podium finishes get longer to celebrate
@@ -3858,6 +3930,7 @@ function renderResults() {
     ${missionsDone.length ? `<div class="mdone">${missionsDone.map(d => `✓ Mission done: ${d.text}`).join('<br>')}<div class="sub">Claim your reward on the main menu.</div></div>` : ''}
     <div class="sub">Wallet: ${econ.coins.toLocaleString()} coins. ${nextUnlock()}</div>`;
   // only touch the DOM when something changed, so a tap on the double-coins button isn't lost to a redraw
+  if (!renderResults.earn) renderChallenge(me, place);
   if (earnHtml !== renderResults.earn) {
     const first = !renderResults.earn; $('rEarn').innerHTML = earnHtml; renderResults.earn = earnHtml;
     if (first) countUp($('rEarn').querySelector('.tot span:last-child'));
@@ -3905,7 +3978,7 @@ $('btnPodiumDone').addEventListener('click', () => {
   if (unlockedNow.length && $('trophyReveal').hidden) setTimeout(showUnlocks, 450);
 });
 $('btnShop2').addEventListener('click', () => { state = 'menu'; $('results').hidden = true; $('hud').hidden = true; openShop(); });
-$('btnMenu').addEventListener('click', async () => { await money.maybeInterstitial(); if (net) leaveRoom(''); gp = null; dailyRun = null; careerReturn = false; state = 'menu'; $('results').hidden = true; $('hud').hidden = true; $('menu').hidden = false; renderMenu(); finishOrder = []; createMarbles(); });
+$('btnMenu').addEventListener('click', async () => { await money.maybeInterstitial(); if (net) leaveRoom(''); gp = null; dailyRun = null; careerReturn = false; state = 'menu'; $('results').hidden = true; $('hud').hidden = true; $('menu').hidden = false; renderMenu(); finishOrder = []; createMarbles(); if (dailyAfterFirst) { dailyAfterFirst = false; setTimeout(maybeDaily, 500); } });
 
 let shopTab = 'featured';
 function openShop(tab) { $('menu').hidden = true; $('shop').hidden = false; $('shopMsg').textContent = ''; if (typeof tab === 'string') shopTab = tab; renderShop(); }
@@ -3999,6 +4072,7 @@ function renderShop() {
   const tiers = ['mythic', 'legendary', 'epic', 'rare'];
   $('shopMarbles').innerHTML = tiers.map(t => `<div class="sectionhead" style="--rc:${RARITY[t].color}"><i></i>${RARITY[t].name}</div>
     <div class="mgrid">${SPECIALS.filter(d => d.rarity === t).map(marbleCard).join('')}</div>`).join('');
+  renderTrails();
   $('shopUpg').innerHTML = UPGRADES.map(u => {
     const lv = econ.upg[u.id], max = lv >= u.costs.length, cost = u.costs[lv];
     return `<div class="item"><span class="pips">${u.costs.map((_, k) => `<i class="${k < lv ? 'on' : ''}"></i>`).join('')}</span>
@@ -4009,6 +4083,7 @@ function renderShop() {
 $('shop').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.tab) { shopTab = b.dataset.tab; sfx.ui(); }
+  else if (b.dataset.trail) { trailTap(b.dataset.trail); }
   else if (b.dataset.box) {
     if (econ.coins < BOX.price) return;
     econ.coins -= BOX.price; revealBox(openBox());
@@ -4201,7 +4276,8 @@ function renderOnline() {
   $('onRoom').textContent = net.code;
   $('onRoomKind').textContent = net.duel ? '1v1 room code' : 'Room code';
   const myId = net.peer.id;
-  $('onPlayers').innerHTML = net.players.map((p, k) => `<li class="${p.peer === myId ? 'me' : ''}"><i style="background:${dotBg(findMarble(p.marble))}"></i>${p.name}${k === 0 ? ' <span class="sub">· host</span>' : ''}${p.peer === myId ? ' <span class="sub">· you</span>' : ''}</li>`).join('');
+  $('onInvite').parentElement.hidden = net.role !== 'host' || net.players.length >= (net.duel ? 2 : MAX_PLAYERS);
+  $('onPlayers').innerHTML = net.players.map((p, k) => `<li class="${p.peer === myId ? 'me' : ''}"><i style="background:${dotBg(findMarble(p.marble))}"></i>${escName(p.name)}${k === 0 ? ' <span class="sub">· host</span>' : ''}${p.peer === myId ? ' <span class="sub">· you</span>' : ''}</li>`).join('');
   $('onHint').textContent = net.role === 'host'
     ? (net.duel ? (net.players.length < 2 ? 'Send this code to one friend. They open Online, type it in and tap Join.' : 'Your rival is in. Pick a course and start the 1v1.')
       : net.players.length < 2 ? 'Send this code to your friends. They open Online, type it in and tap Join.' : `${net.players.length} players in. Pick a course and start when everyone is ready.`)
@@ -4213,6 +4289,31 @@ $('onJoin').addEventListener('click', () => { sfx.init(); sfx.ui(); joinRoom(); 
 $('onCode').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); e.stopPropagation(); });
 $('onName').addEventListener('keydown', e => e.stopPropagation());
 $('onLeave').addEventListener('click', () => { sfx.ui(); leaveRoom(''); });
+// invite links: a friend taps the link and lands in the room, in the web version if they don't have the app
+// (web and app players race together). The link holds only the 4-letter room code.
+const ROOM_URL = 'https://halfgridgames-ai.github.io/marble-mayhem/';
+const escName = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function sendInvite() {
+  if (!net) return;
+  const code = net.code, text = `🏁 Race me in Marble Mayhem! ${net.duel ? 'It\'s a 1v1. ' : ''}Tap to join my room: ${ROOM_URL}?room=${code}\nGot the app? Open Online and type ${code}.`;
+  const note = t => { $('onInvNote').textContent = t; };
+  const Sh = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Share;
+  trackEvent('share_tap', { what: 'room_invite' });
+  try {
+    if (Sh && Sh.share) { await Sh.share({ text, dialogTitle: 'Invite friends' }); trackEvent('share_done', { what: 'room_invite' }); return; }
+    if (navigator.share) { await navigator.share({ text }); trackEvent('share_done', { what: 'room_invite' }); return; }
+  } catch (e) { if (e && (e.name === 'AbortError' || /cancel/i.test(e.message || ''))) return; }
+  try { await navigator.clipboard.writeText(text); note('Invite copied. Paste it into a chat.'); trackEvent('share_done', { what: 'room_invite_copy' }); }
+  catch (e) { note('Read out the code: ' + code); }
+}
+$('onInvite').addEventListener('click', () => { sfx.ui(); sendInvite(); });
+const inviteCode = (() => { try { const c = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); return new RegExp(`^[${CODE_CHARS}]{4}$`).test(c) ? c : ''; } catch (e) { return ''; } })();
+function openInvite() {   // opened from an invite link: go to Online, fill in the code and join
+  trackEvent('invite_open', {});
+  $('tabOnline').click();
+  $('onCode').value = inviteCode;
+  joinRoom();
+}
 function netEvent(type, m, o) { if (net && net.role === 'host' && net.racing) net.events.push(o ? [type, m.i, o.i] : [type, m.i]); }
 const r2 = v => Math.round(v * 100) / 100;
 function netBroadcast() {
@@ -4673,7 +4774,7 @@ function startCelebration(m, place) {
   if (place === 1) { flash('#fff7d0', 0.35); sfx.fanfare(); }
 }
 function updateCelebration(rdt) {
-  if (!celeb) { slowMo = 1; return; }
+  if (!celeb) { if (photoT > 0) { photoT -= rdt; slowMo = 0.3; } else slowMo = 1; return; }
   const c = celeb; c.t += rdt;
   // 0.3x speed for the first second, easing back to normal; never online, where it would slow everyone
   slowMo = net && net.racing ? 1 : c.t < 0.9 ? 0.3 : Math.min(1, 0.3 + (c.t - 0.9) * 1.4);
@@ -4689,6 +4790,19 @@ function updateCelebration(rdt) {
   if (c.t > 6) celeb = null;
 }
 function toast(t) { $('hToast').textContent = t; $('hToast').hidden = !t; }
+// first race only: two short tips during the countdown and the opening seconds, then they get out of the way
+function firstTips() {
+  const steer = coarse ? 'Drag anywhere to steer' : 'Steer with ← → (or A D)';
+  const bump = coarse ? 'Tap BUMP to knock marbles off the track!' : 'Press Space to bump other marbles!';
+  const el = $('hToast'); el.classList.add('tip'); toast(steer);
+  let step = 0;
+  const tick = setInterval(() => {
+    const live = state === 'race' && marbles[playerIdx] && !marbles[playerIdx].finished;
+    if (!live && state !== 'countdown') { clearInterval(tick); if (el.classList.contains('tip')) { toast(''); el.classList.remove('tip'); } return; }
+    if (step === 0 && state === 'race' && raceTime > 4) { step = 1; toast(bump); }
+    else if (step === 1 && raceTime > 10) { clearInterval(tick); toast(''); el.classList.remove('tip'); }
+  }, 300);
+}
 
 addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -4738,6 +4852,7 @@ bumpEl.addEventListener('pointerdown', e => { e.preventDefault(); bumpWanted = t
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bumpEl.addEventListener(ev, () => bumpEl.classList.remove('on'));
 function doBump(m) {
   if (state !== 'race' || m.out || m.finished || simTime < (m.bumpReadyAt || 0) || simTime - m.contactT > 0.15) return;
+  if (m.player) buzz('light');
   m.v.addScaledVector(track.arena ? arenaNormal(m.p) : track.S[m.idx].N, 4.2);
   const big = m.megaT > 0, reach = big ? 2.6 : 1.8;
   for (const o of marbles) {
@@ -5069,7 +5184,10 @@ function updateRings(dt) {
 let shake = 0, shakeT = 0;
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // camera shake: a short, smooth wobble of the view direction (applied after lookAt, so it never drifts the camera)
+let shakeSeen = 0;
 function applyShake(dt) {
+  if (shake > shakeSeen + 0.1 && state !== 'menu') buzz(shake >= 0.3 ? 'heavy' : 'medium');   // you got hit: feel it
+  shakeSeen = shake;
   if (shake < 0.003) { shake = 0; return; }
   shakeT += dt;
   const a = Math.min(shake, 0.4) * (calmMotion ? 0.025 : 0.075) * (1 - spiralCam * 0.5);
@@ -5173,6 +5291,11 @@ const sfx = (() => {
     init, prefs, tone, burst,
     duck(on) { ducked = on; apply(); },   // silence the game while a video ad plays
     get ctx() { return ctx; }, get musicBus() { return musicGain; },
+    tapStream() {   // the game's own sound as a stream, so a race clip carries it
+      if (!ctx || !ctx.createMediaStreamDestination) return null;
+      if (!this._tap) { this._tap = ctx.createMediaStreamDestination(); master.connect(this._tap); }
+      return this._tap.stream;
+    },
     setMusic(on) { prefs.music = on; store.set('music', on); if (musicGain) musicGain.gain.setTargetAtTime(on ? 0.34 : 0, ctx.currentTime, 0.2); },
     setSound(on) { prefs.sound = on; store.set('sound', on); if (sfxGain) sfxGain.gain.setTargetAtTime(on ? 0.8 : 0, ctx.currentTime, 0.05); },
     roll(speed, contact) { if (!roll) return; const t = ctx.currentTime; roll.g.gain.setTargetAtTime(contact ? clamp(speed / 30, 0, 1) * 0.2 : 0, t, 0.05); roll.bp.frequency.setTargetAtTime(220 + speed * 22, t, 0.1); },
@@ -5558,6 +5681,7 @@ function frame(now) {
   if (track) { updateCelebration(dt); update(dt * slowMo); }
   if (window.__cam) window.__cam(camera, track);   // test hook: preview shots pick their own camera
   if (!pause3D) renderer.render(scene, camera);
+  if (clip.rec) clip.draw();   // straight after the render, while the picture is still in the canvas
   requestAnimationFrame(frame);
 }
 function update(dt) {
@@ -5644,6 +5768,7 @@ function update(dt) {
     if (ghost && Math.random() < 0.5) emit(m.p, 1, { color: '#b98cff', speed: 1, life: 0.5, grav: 0 });
   }
   updateAuras(dt);
+  if ((state === 'race' || state === 'done') && !me.out && me.player) trailFx(me, dt);
   if (state === 'race' && me.v.length() > 24 && !me.out) emit(me.p, 1, { color: '#cfe8ff', speed: 0.5, life: 0.35, grav: 0, vel: me.v.clone().multiplyScalar(-0.1) });
   updateParticles(dt); updateRings(dt); updateConfetti(dt);
   sfx.roll(me.v.length(), state !== 'menu' && !me.out && simTime - me.contactT < 0.1);
@@ -5725,6 +5850,9 @@ function update(dt) {
   clouds.position.set(camera.position.x * 0.9, track.box.max.y - 20, camera.position.z * 0.9);
   sun.position.copy(me.p).add(new V3(25, 50, 15));
   sun.target.position.copy(me.p);
+  raceMoments(me, dt);
+  chalHud();
+  clip.tick(me);
   // HUD
   $('hud').classList.toggle('over', state === 'done');
   if (state !== 'menu') {
@@ -5766,6 +5894,475 @@ function update(dt) {
   }
 }
 
+// ---------- world league: weekly points, all-time points and course records for everyone ----------
+// Firebase (project "Half Grid Games") through its REST APIs: an anonymous sign-in gives each phone an id, and
+// Firestore holds one small row per player per board. Players get a made-up name from two word lists (no typing,
+// so nothing to moderate) and a flag from their phone's region. Points per race follow the Grand Prix table.
+// The security rules (in the PR) only let a player raise their own row by at most 25 points every 40 seconds.
+// With no apiKey set the league stays switched off and the globe button is hidden.
+const LB = { apiKey: '', projectId: 'half-grid-games-d15fb' };
+const LB_PRIZES = [[1, 2000], [2, 1000], [3, 500], [100, 150], [1000, 50]];
+const LB_ADJ = ['Zippy', 'Bouncy', 'Speedy', 'Giggly', 'Shiny', 'Wobbly', 'Mighty', 'Sneaky', 'Jolly', 'Turbo', 'Fuzzy', 'Lucky', 'Brave', 'Cosmic', 'Snappy', 'Sunny', 'Frosty', 'Dizzy', 'Swift', 'Plucky', 'Rapid', 'Rolling', 'Sparkly', 'Cheeky'];
+const LB_NOUN = ['Pickle', 'Comet', 'Otter', 'Rocket', 'Pebble', 'Panda', 'Noodle', 'Falcon', 'Biscuit', 'Gecko', 'Meteor', 'Muffin', 'Badger', 'Pretzel', 'Walrus', 'Tiger', 'Puffin', 'Marble', 'Dumpling', 'Llama', 'Koala', 'Thunder', 'Waffle', 'Hedgehog'];
+const league = {
+  on: !!LB.apiKey, auth: store.get('lbAuth'), tok: null, tokUntil: 0, pending: 0, lastWrite: store.get('lbLast') || 0, known: {}, tab: 'week', rank: null, timer: 0,
+  week(d = new Date()) {   // ISO week, Monday start, UTC
+    const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day); const y = t.getUTCFullYear(), w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7);
+    return `w${y}-${String(w).padStart(2, '0')}`;
+  },
+  name() {
+    let n = store.get('lbName');
+    if (!n) { n = LB_ADJ[Math.floor(Math.random() * LB_ADJ.length)] + ' ' + LB_NOUN[Math.floor(Math.random() * LB_NOUN.length)]; store.set('lbName', n); }
+    return n;
+  },
+  flag() {
+    try {
+      const reg = (navigator.language || '').split('-')[1];
+      if (reg && /^[A-Za-z]{2}$/.test(reg)) return String.fromCodePoint(...reg.toUpperCase().split('').map(c => 127397 + c.charCodeAt(0)));
+    } catch (e) {}
+    return '🌍';
+  },
+  base() { return `https://firestore.googleapis.com/v1/projects/${LB.projectId}/databases/(default)/documents`; },
+  async token() {
+    if (this.tok && Date.now() < this.tokUntil) return this.tok;
+    let r;
+    if (this.auth && this.auth.rt) {
+      r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${LB.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(this.auth.rt) });
+      if (r.ok) { const j = await r.json(); this.auth = { uid: j.user_id, rt: j.refresh_token }; this.tok = j.id_token; this.tokUntil = Date.now() + (j.expires_in - 120) * 1000; store.set('lbAuth', this.auth); return this.tok; }
+    }
+    r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${LB.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) });
+    if (!r.ok) throw new Error('auth ' + r.status);
+    const j = await r.json(); this.auth = { uid: j.localId, rt: j.refreshToken }; this.tok = j.idToken; this.tokUntil = Date.now() + (j.expiresIn - 120) * 1000;
+    store.set('lbAuth', this.auth); return this.tok;
+  },
+  async call(path, body, method = 'POST') {
+    const tok = await this.token();
+    const r = await fetch(this.base() + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('lb ' + r.status);
+    return r.json();
+  },
+  num(f) { return f ? +(f.integerValue ?? f.doubleValue ?? 0) : 0; },
+  async mine(col) {   // my current row on a board (points or time), cached
+    if (col in this.known) return this.known[col];
+    const d = await this.call(`/${col}/p/${this.auth.uid}`, null, 'GET');
+    this.known[col] = d ? { pts: this.num(d.fields.pts), t: this.num(d.fields.t) } : null;
+    return this.known[col];
+  },
+  // after each race: add points (sent in chunks of up to 25, at most every 41 s) and any new course record
+  race(place, diff, me) {
+    if (!this.on || watchMode()) return;
+    const pts = (GP_POINTS[place - 1] || 0) + (diff === 'Hard' ? 3 : 0) + (net && place === 1 ? 5 : 0);
+    this.pending += pts; this.lastGain = pts;
+    if (me.newBest && !track.def.randomFrom && !track.arena && !net) this.recordQ = { course: track.def.id, t: Math.round(me.finishTime * 100) / 100, marble: me.def.id };
+    this.flush(true);
+  },
+  async flush(show) {
+    clearTimeout(this.timer);
+    if (!this.on || (!this.pending && !this.recordQ)) return;
+    const wait = 41000 - (Date.now() - this.lastWrite);
+    if (wait > 0) { this.timer = setTimeout(() => this.flush(false), wait); if (show) this.showGain(); return; }
+    try {
+      await this.token();
+      const wk = 'lb/' + this.week(), writes = [], name = this.name(), flag = this.flag();
+      const send = Math.min(25, this.pending);
+      for (const col of send ? [wk, 'lb/all'] : []) {
+        const cur = await this.mine(col), total = (cur ? cur.pts : 0) + send;
+        writes.push({ update: { name: `projects/${LB.projectId}/databases/(default)/documents/${col}/p/${this.auth.uid}`, fields: { name: { stringValue: name }, flag: { stringValue: flag }, pts: { integerValue: String(total) } } }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] });
+        this.known[col] = { pts: total };
+      }
+      const rq = this.recordQ; this.recordQ = null;
+      if (rq) {
+        const col = 'rec/' + rq.course, cur = await this.mine(col);
+        if (!cur || rq.t < cur.t) {
+          writes.push({ update: { name: `projects/${LB.projectId}/databases/(default)/documents/${col}/p/${this.auth.uid}`, fields: { name: { stringValue: name }, flag: { stringValue: flag }, t: { doubleValue: rq.t }, marble: { stringValue: rq.marble } } }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] });
+          this.known[col] = { t: rq.t };
+        }
+      }
+      if (writes.length) await this.call(':commit', { writes });
+      this.pending -= send; this.lastWrite = Date.now(); store.set('lbLast', this.lastWrite);
+      trackEvent('lb_write', { pts: send });
+      if (this.known[wk]) this.rank = await this.rankOf(wk, this.known[wk].pts);
+      this.renderButton(); if (show) this.showGain();
+      if (this.pending) this.timer = setTimeout(() => this.flush(false), 41000);
+    } catch (e) { this.known = {}; this.timer = setTimeout(() => this.flush(false), 60000); }
+  },
+  showGain() {
+    const el = $('rLeague'); if (!el || $('results').hidden && !this.lastGain) return;
+    el.textContent = `🌍 World league: +${this.lastGain} pts${this.rank ? ` · #${this.rank.toLocaleString()} this week` : ''}`;
+  },
+  async rankOf(col, pts) {
+    const j = await this.call(`/${col}:runAggregationQuery`, { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'p' }], where: { fieldFilter: { field: { fieldPath: 'pts' }, op: 'GREATER_THAN', value: { integerValue: String(pts) } } } }, aggregations: [{ alias: 'n', count: {} }] } });
+    const n = j && j[0] && j[0].result && j[0].result.aggregateFields && j[0].result.aggregateFields.n;
+    return n ? this.num(n) + 1 : null;
+  },
+  async top(col, byTime) {
+    const j = await this.call(`/${col}:runQuery`, { structuredQuery: { from: [{ collectionId: 'p' }], orderBy: [{ field: { fieldPath: byTime ? 't' : 'pts' }, direction: byTime ? 'ASCENDING' : 'DESCENDING' }], limit: 50 } });
+    return (j || []).filter(r => r.document).map(r => ({ uid: r.document.name.split('/').pop(), name: r.document.fields.name.stringValue, flag: r.document.fields.flag.stringValue, v: this.num(r.document.fields[byTime ? 't' : 'pts']) }));
+  },
+  renderButton() { $('btnWorld').hidden = !this.on; $('worldRank').textContent = this.rank ? '#' + this.rank.toLocaleString() : 'League'; },
+  async open() {
+    $('world').hidden = false; trackEvent('lb_open', {});
+    $('lbMe').innerHTML = `${this.flag()} <b>${escLb(this.name())}</b>`;
+    await this.show();
+  },
+  async show() {
+    document.querySelectorAll('.lbtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.lb === this.tab)));
+    $('lbCourse').hidden = this.tab !== 'rec';
+    $('lbList').innerHTML = '<li><span></span><span></span><span class="n">Loading…</span><span></span></li>';
+    const col = this.tab === 'week' ? 'lb/' + this.week() : this.tab === 'all' ? 'lb/all' : 'rec/' + $('lbCourse').value;
+    try {
+      await this.token();
+      const rows = await this.top(col, this.tab === 'rec'), me = this.auth.uid;
+      let html = rows.map((r, k) => `<li class="${r.uid === me ? 'me' : ''}"><span class="r">${k + 1}</span><span>${escLb(r.flag)}</span><span class="n">${escLb(r.name)}${r.uid === me ? ' (you)' : ''}</span><span class="v">${this.tab === 'rec' ? fmt(r.v) : r.v.toLocaleString() + ' pts'}</span></li>`).join('');
+      if (!rows.some(r => r.uid === me) && this.tab !== 'rec') {
+        const mine = await this.mine(col);
+        if (mine) { const rk = await this.rankOf(col, mine.pts); html += `<li class="me"><span class="r">${rk ? rk.toLocaleString() : '–'}</span><span>${this.flag()}</span><span class="n">${escLb(this.name())} (you)</span><span class="v">${mine.pts.toLocaleString()} pts</span></li>`; }
+      }
+      $('lbList').innerHTML = html || '<li><span></span><span></span><span class="n">No one yet. Race to be first!</span><span></span></li>';
+      $('lbNote').textContent = this.tab === 'week' ? 'Points from every race (more for a podium, +3 on Hard, +5 for an online win). Resets every Monday. Weekly prizes: 1st 2,000 coins, 2nd 1,000, 3rd 500, top 100 get 150, top 1,000 get 50.' : this.tab === 'all' ? 'Every point you have ever earned.' : 'The 50 fastest times on this course.';
+    } catch (e) { $('lbList').innerHTML = '<li><span></span><span></span><span class="n">Couldn\'t reach the league. Check your connection.</span><span></span></li>'; }
+  },
+  // Monday: pay last week's prize once
+  async prize() {
+    const now = this.week(), last = store.get('lbSeason');
+    if (last === now) return; store.set('lbSeason', now);
+    if (!last || !this.auth) return;
+    try {
+      const mine = await this.mine('lb/' + last); if (!mine || !mine.pts) return;
+      const rk = await this.rankOf('lb/' + last, mine.pts); const pr = LB_PRIZES.find(([top]) => rk <= top); if (!pr) return;
+      econ.coins += pr[1]; econ.save(); renderMenu();
+      toast(`🌍 Last week you came #${rk}! +${pr[1].toLocaleString()} coins`); setTimeout(() => toast(''), 4000);
+      trackEvent('lb_prize', { rank: rk, coins: pr[1] });
+    } catch (e) {}
+  },
+};
+const escLb = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const watchMode = () => typeof watch !== 'undefined' && !!watch;   // the watch modes (separate PR) never score
+$('btnWorld').addEventListener('click', () => { sfx.init(); sfx.ui(); league.open(); });
+$('lbDone').addEventListener('click', () => { sfx.ui(); $('world').hidden = true; });
+document.querySelector('.lbtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.ui(); league.tab = b.dataset.lb; league.show(); });
+$('lbCourse').innerHTML = TRACKS.filter(t => !t.arena && !t.randomFrom).map(t => `<option value="${t.id}">${escLb(t.name)}</option>`).join('');
+$('lbCourse').addEventListener('change', () => league.show());
+$('lbName').addEventListener('click', () => {   // reroll the made-up name; it changes on the boards at the next race
+  sfx.ui(); store.set('lbName', null); $('lbMe').innerHTML = `${league.flag()} <b>${escLb(league.name())}</b>`;
+});
+league.renderButton();
+if (league.on) setTimeout(() => league.token().then(() => league.prize()).then(() => league.mine('lb/' + league.week())).then(m => m && league.rankOf('lb/' + league.week(), m.pts)).then(rk => { if (rk) { league.rank = rk; league.renderButton(); } }).catch(() => {}), 4000);
+
+// ---------- trails: a coin cosmetic that follows your marble ----------
+const TRAILS = [
+  { id: 'none', name: 'No trail', price: 0, desc: 'Just you and the track.', g: 'rgba(255,255,255,0.15)' },
+  { id: 'sparkle', name: 'Gold Sparkle', price: 600, desc: 'A spray of golden sparks.', cols: ['#ffd23f', '#fff3a0'], g: 'linear-gradient(90deg, transparent, #ffd23f)' },
+  { id: 'bubbles', name: 'Bubbles', price: 700, desc: 'Soapy bubbles that float up.', cols: ['#bfefff', '#ffffff'], up: 1, g: 'linear-gradient(90deg, transparent, #bfefff)' },
+  { id: 'fire', name: 'Flame', price: 900, desc: 'Leave the track on fire.', cols: ['#ff7a1a', '#ffd23f', '#ff3d3d'], g: 'linear-gradient(90deg, transparent, #ff3d3d, #ffd23f)' },
+  { id: 'ice', name: 'Frost', price: 900, desc: 'Icy crystals in your wake.', cols: ['#9fe7ff', '#ffffff', '#6fc8ff'], g: 'linear-gradient(90deg, transparent, #6fc8ff, #ffffff)' },
+  { id: 'rainbow', name: 'Rainbow', price: 1200, desc: 'Every colour, all the time.', rainbow: true, g: 'linear-gradient(90deg, #ff4d4d, #ffd23f, #2fbf71, #2f9be0, #7b4bd6)' },
+  { id: 'confetti', name: 'Party', price: 1500, desc: 'Confetti everywhere you go.', cols: ['#ff5fa8', '#ffd23f', '#2fbf71', '#2f9be0'], burst: 1, g: 'linear-gradient(90deg, #ff5fa8, #ffd23f, #2f9be0)' },
+  { id: 'comet', name: 'Comet Tail', price: 2000, desc: 'A long blazing streak of starlight.', cols: ['#b98cff', '#ffffff', '#7b4bd6'], long: 1, g: 'linear-gradient(90deg, transparent, #7b4bd6, #ffffff)' },
+];
+const trailOwned = () => ['none'].concat(store.get('trails') || []);
+let trailSel = TRAILS.some(t => t.id === store.get('trail')) && trailOwned().includes(store.get('trail')) ? store.get('trail') : 'none';
+let trailAcc = 0;
+function trailFx(m, dt) {
+  const t = TRAILS.find(x => x.id === trailSel); if (!t || t.id === 'none') return;
+  const sp = m.v.length(); if (sp < 4) return;
+  trailAcc += dt * (t.long ? 60 : t.burst ? 26 : 40); let n = Math.floor(trailAcc); trailAcc -= n; n = Math.min(n, 4);
+  for (let k = 0; k < n; k++) {
+    const at = _t.copy(m.p).addScaledVector(m.v, -0.02 - Math.random() * 0.02);
+    const col = t.cols ? t.cols[Math.floor(Math.random() * t.cols.length)] : undefined;
+    emit(at, 1, { color: col, rainbow: !!t.rainbow, speed: t.burst ? 3 : 0.8, life: t.long ? 0.9 : 0.55, grav: t.up ? -0.6 : t.burst ? 0.6 : 0.05, vel: m.v.clone().multiplyScalar(t.long ? -0.04 : -0.12) });
+  }
+}
+function renderTrails() {
+  const own = trailOwned();
+  $('shopTrails').innerHTML = TRAILS.map(t => {
+    const has = own.includes(t.id), on = t.id === trailSel;
+    return `<div class="item${has ? ' owned' : ''}"><span class="dot big trail" style="--tg:${t.g};background:${dotBg(findMarble(selMarble))}"></span>
+      <div class="info"><b>${t.name}</b><span>${t.desc}</span></div>
+      ${on ? '<button class="buy" disabled>Equipped</button>' : has ? `<button class="buy" data-trail="${t.id}">Equip</button>` : `<button class="buy" data-trail="${t.id}" ${econ.coins < t.price ? 'disabled' : ''}><i class="coin"></i>${t.price.toLocaleString()}</button>`}</div>`;
+  }).join('');
+}
+function trailTap(id) {
+  const t = TRAILS.find(x => x.id === id); if (!t) return;
+  if (!trailOwned().includes(id)) {
+    if (econ.coins < t.price) return;
+    econ.coins -= t.price; econ.save(); store.set('trails', (store.get('trails') || []).concat(id)); sfx.coin && sfx.coin();
+    trackEvent('trail_buy', { trail: id, price: t.price });
+  } else sfx.ui();
+  trailSel = id; store.set('trail', id); renderShop();
+}
+
+// ---------- race moments: photo finishes, a rare giant beach ball, and vibration ----------
+// These are the bits people clip and send: a slow-motion photo finish when the line comes with a rival
+// right beside you, and, about one race in 15, a giant beach ball that bowls through the pack.
+let photoT = 0, photo = null;
+const BIGBALL = { odds: 1 / 15, r: 2.5, speed: 1.18 };
+let bigBall = null;
+function finishGap(me) {
+  const k = finishOrder.indexOf(me), a = finishOrder[k - 1], b = finishOrder[k + 1];
+  let gap = a ? me.finishTime - a.finishTime : 9;
+  if (!b) { const near = marbles.filter(o => !o.finished && o !== me).reduce((best, o) => Math.max(best, o.idx), -1); if (near >= 0) gap = Math.min(gap, (track.finishIdx - near) * DS / Math.max(6, me.v.length())); }
+  else gap = Math.min(gap, b.finishTime - me.finishTime);
+  return gap;
+}
+function raceMoments(me, dt) {
+  if (simulating || state === 'menu' || track.arena) return;
+  if (state === 'countdown') {
+    if (bigBall && bigBall.mesh) { scene.remove(bigBall.mesh); bigBall = null; }
+    photo = { on: false }; photoT = 0; if (!bigBall && !(net && net.racing) && !gp && Math.random() < BIGBALL.odds * dt / 3.2) bigBall = { want: true }; return; }
+  // photo finish: you and a rival both a couple of metres from the line, side by side
+  if (state === 'race' && me && !me.finished && !(net && net.racing) && photo && !photo.on) {
+    const left = (track.finishIdx - me.idx) * DS;
+    if (left > 0 && left < 4.5) {
+      const rival = marbles.find(o => o !== me && !o.out && Math.abs(o.idx - me.idx) * DS < 1.6 && (!o.finished || raceTime - o.finishTime < 0.15));
+      if (rival) { photo.on = true; photo.ahead = finishOrder.length + (rival.idx > me.idx ? 2 : 1); photoT = 1.1; showBanner('PHOTO FINISH!', 1.2, 'win p2'); buzz('medium'); }
+    }
+  }
+  updateBigBall(me, dt);
+}
+// the giant beach ball: rolls down the middle of the track from behind the pack, faster than the marbles
+function updateBigBall(me, dt) {
+  const S = track.S;
+  if (bigBall && bigBall.want && state === 'race' && raceTime > 6) {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(BIGBALL.r, 28, 20), new THREE.MeshStandardMaterial({ map: beachTex(), roughness: 0.5 }));
+    mesh.castShadow = true; scene.add(mesh);
+    bigBall = { mesh, idx: Math.max(0, me.idx - 16 / DS), v: me.v.length(), spin: 0, told: false };
+    trackEvent('big_ball', { track: track.def.id });
+  }
+  if (bigBall && bigBall.mesh && !bigBall.told && bigBall.idx > me.idx - 9 / DS) { bigBall.told = true; showBanner('🏖️ BEACH BALL!', 1.6, ''); sfx.thwack(1); buzz('medium'); }
+  if (!bigBall || !bigBall.mesh) return;
+  const b = bigBall;
+  const lead = marbles.reduce((a, m) => Math.max(a, m.finished ? 0 : m.v.length()), 8);
+  b.v += (lead * BIGBALL.speed - b.v) * Math.min(1, dt * 1.5);
+  b.idx += b.v * dt / DS;
+  if (b.idx >= S.length - 2 || state === 'menu') { scene.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh.material.map.dispose(); b.mesh.material.dispose(); bigBall = null; return; }
+  const s = S[Math.floor(b.idx)];
+  b.mesh.position.copy(s.p).addScaledVector(s.N, BIGBALL.r);
+  b.spin += b.v * dt / BIGBALL.r; b.mesh.quaternion.setFromAxisAngle(s.B, b.spin);
+  for (const m of marbles) {
+    if (m.out || m.finished) continue;
+    const d = _rel.subVectors(m.p, b.mesh.position), dist = d.length(), reach = BIGBALL.r + R;
+    if (dist < reach && dist > 1e-3) {
+      d.multiplyScalar(1 / dist);
+      m.p.addScaledVector(d, reach - dist);
+      const into = m.v.dot(d); if (into < 0) m.v.addScaledVector(d, -into);
+      m.v.addScaledVector(d, 9).addScaledVector(s.N, 4);
+      hit(m, 'bumper', 1);
+    }
+  }
+}
+let beachTexC = null;
+function beachTex() {
+  if (beachTexC) return beachTexC;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  const cols = ['#ff4d4d', '#ffffff', '#ffd23f', '#ffffff', '#2f9be0', '#ffffff'];
+  cols.forEach((col, k) => { g.fillStyle = col; g.fillRect(k * 256 / cols.length, 0, 256 / cols.length + 1, 128); });
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 10); g.fillRect(0, 118, 256, 10);
+  beachTexC = new THREE.CanvasTexture(c); return beachTexC;
+}
+// vibration: the phone apps use @capacitor/haptics; the web uses navigator.vibrate where it exists. Settings can turn it off.
+const HAPTIC = () => (PLATFORM !== 'web' && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Haptics) || null;
+let buzzOn = store.get('buzz') ?? true, buzzLast = 0;
+function buzz(kind) {
+  if (!buzzOn || simulating) return;
+  const now = performance.now(); if (now - buzzLast < 90) return; buzzLast = now;
+  const H = HAPTIC();
+  try {
+    if (H) {
+      if (kind === 'win') H.notification({ type: 'SUCCESS' });
+      else H.impact({ style: kind === 'heavy' ? 'HEAVY' : kind === 'light' ? 'LIGHT' : 'MEDIUM' });
+    } else if (navigator.vibrate && coarse) navigator.vibrate(kind === 'heavy' ? 45 : kind === 'win' ? [30, 60, 30] : kind === 'light' ? 12 : 25);
+  } catch (e) {}
+}
+function syncBuzz() { $('sBuzzTxt').textContent = 'Vibration: ' + (buzzOn ? 'on' : 'off'); }
+$('sBuzz').hidden = !(coarse || HAPTIC());
+$('sBuzz').addEventListener('click', () => { sfx.ui(); buzzOn = !buzzOn; store.set('buzz', buzzOn); syncBuzz(); if (buzzOn) buzz('medium'); });
+syncBuzz();
+
+// ---------- Daily Race challenge: share your result, a friend races the same course from a link ----------
+// The link opens the web version (no install) straight into that day's Daily Race with your time to beat.
+// It carries only the day, a time and a place: no names or anything else about the player.
+const WEB_URL = 'https://halfgridgames-ai.github.io/marble-mayhem/';
+const DR_FIRST_DAY = '2026-11-28';   // Daily Race #1
+const drNumber = day => Math.round((Date.parse(day) - Date.parse(DR_FIRST_DAY)) / 864e5) + 1;
+const STORE_LINKS = { play: 'https://play.google.com/store/apps/details?id=com.halfgridgames.marblemayhem', ios: 'https://apps.apple.com/app/id6829033430' };
+const challenge = (() => {
+  try {
+    const q = new URLSearchParams(location.search), day = q.get('daily') || '', t = parseFloat(q.get('t')), pl = parseInt(q.get('p'), 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || isNaN(Date.parse(day)) || day < DR_FIRST_DAY || day > dayStr(1)) return null;
+    return { day, t: t > 3 && t < 900 ? Math.round(t * 100) / 100 : 0, p: pl >= 1 && pl <= 8 ? pl : 0 };
+  } catch (e) { return null; }
+})();
+function startChallenge() {
+  const d = dailyRaceDef(challenge.day);
+  dailyRun = { ...d, challenge }; gp = null; mode = 'single'; selTrack = d.track;
+  trackEvent('challenge_open', { day: challenge.day, track: TRACKS[d.track].id, today: challenge.day === today() ? 1 : 0 });
+  startRace();
+}
+function chalHud() {   // the time to beat, under the minimap, during a challenge
+  const c = dailyRun && dailyRun.challenge, el = $('hChal');
+  el.hidden = !(c && c.t && state !== 'menu');
+  if (!el.hidden) el.textContent = `🎯 Beat ${fmt(c.t)}`;
+}
+function renderChallenge(me, place) {
+  const el = $('rChal');
+  if (!dailyRun || track.arena) { el.hidden = true; return; }
+  const c = dailyRun.challenge, n = drNumber(dailyRun.day);
+  let verdict = '';
+  if (c && c.t) {
+    const diff = me.finishTime - c.t;
+    verdict = diff < 0 ? `<div class="cv won">You beat your friend by ${Math.abs(diff).toFixed(2)} s!</div>`
+      : diff > 0 ? `<div class="cv lost">Your friend was ${diff.toFixed(2)} s faster.</div>` : `<div class="cv won">A dead heat!</div>`;
+  }
+  const web = PLATFORM === 'web';
+  el.innerHTML = `${verdict}<p class="sub">Daily Race #${n} · ${escHtmlC(dailyRun.twist.name)} on ${escHtmlC(track.def.name)}. Send it to a friend and see if they can beat ${fmt(me.finishTime)}.</p>
+    <button class="go cbtn" id="rChalShare">📣 Challenge a friend</button>
+    ${web ? `<div class="stores"><a href="${STORE_LINKS.play}" target="_blank" rel="noopener">▶ Get it on Google Play</a><a href="${STORE_LINKS.ios}" target="_blank" rel="noopener"> Download on the App Store</a></div>` : ''}
+    <p class="note" id="rChalNote" role="status"></p>`;
+  el.hidden = false;
+  $('rChalShare').onclick = () => { sfx.ui(); shareChallenge(me, place); };
+  if (c) trackEvent('challenge_end', { won: c.t && me.finishTime < c.t ? 1 : 0, place });
+}
+const escHtmlC = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+function challengeText(me, place) {
+  const medal = ['🥇', '🥈', '🥉'][place - 1] || '🏁';
+  const url = `${WEB_URL}?daily=${dailyRun.day}&t=${me.finishTime.toFixed(2)}&p=${place}`;
+  return [`🏁 Marble Mayhem Daily Race #${drNumber(dailyRun.day)}`, `${dailyRun.twist.icon} ${dailyRun.twist.name} on ${track.def.name}`, `${medal} ${ordinal(place)} in ${fmt(me.finishTime)}`, `Can you beat me? ${url}`].join('\n');
+}
+async function shareChallenge(me, place) {
+  const text = challengeText(me, place), note = t => { const n = $('rChalNote'); if (n) n.textContent = t; };
+  const Sh = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Share;
+  trackEvent('share_tap', { what: 'daily_challenge' });
+  try {
+    if (Sh && Sh.share) { await Sh.share({ text, dialogTitle: 'Challenge a friend' }); trackEvent('share_done', { what: 'daily_challenge' }); return; }
+    if (navigator.share) { await navigator.share({ text }); trackEvent('share_done', { what: 'daily_challenge' }); return; }
+  } catch (e) { if (e && (e.name === 'AbortError' || /cancel/i.test(e.message || ''))) return; }
+  try { await navigator.clipboard.writeText(text); note('Copied. Paste it into a chat.'); trackEvent('share_done', { what: 'daily_challenge_copy' }); }
+  catch (e) { note("Couldn't share from here."); }
+}
+
+// ---------- race clips: the finish, saved as a short video to share ----------
+// Recording starts by itself about 7 seconds before the followed marble reaches the line and stops 3.5 seconds
+// after it crosses, so only the finish is ever encoded (cheap on phones). Each frame of the 3D view is copied onto
+// a small portrait canvas with the game name, a caption and the store line, and that canvas is what gets recorded.
+// Where a phone can't record video, a picture of the finish is offered instead. Nothing is uploaded: the file only
+// leaves the phone if the player picks an app in the share menu.
+const clip = {
+  rec: null, chunks: [], blob: null, ext: 'mp4', still: null, caption: '', started: 0, lastDraw: 0, done: false, failed: false,
+  cv: null, g: null,
+  mime() {
+    if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) return null;
+    for (const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'])
+      try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
+    return null;
+  },
+  reset() {
+    if (this.rec) { try { this.rec.onstop = null; this.rec.stop(); } catch (e) {} }
+    this.rec = null; this.chunks = []; this.blob = null; this.still = null; this.caption = ''; this.done = false;
+    const b = $('rClip'); if (b) { b.hidden = true; b.textContent = '🎬 Share clip'; } const n = $('rClipNote'); if (n) n.textContent = '';
+  },
+  surface() {
+    const land = innerWidth > innerHeight;
+    const w = land ? 960 : 540, h = land ? 540 : 960;
+    if (!this.cv || this.cv.width !== w) { this.cv = document.createElement('canvas'); this.cv.width = w; this.cv.height = h; this.g = this.cv.getContext('2d'); }
+    return this.cv;
+  },
+  draw(force) {
+    const now = performance.now(); if (!force && now - this.lastDraw < 30) return; this.lastDraw = now;
+    const cv = this.surface(), g = this.g, W = cv.width, H = cv.height, src = renderer.domElement;
+    const k = Math.max(W / src.width, H / src.height), dw = src.width * k, dh = src.height * k;
+    g.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    const disp = getComputedStyle(document.documentElement).getPropertyValue('--display') || 'sans-serif';
+    // game name, top left
+    g.font = `400 ${Math.round(W * 0.06)}px ${disp}`; g.textBaseline = 'middle';
+    const t1 = 'Marble Mayhem', tw = g.measureText(t1).width, px = W * 0.035, py = H * 0.04;
+    g.fillStyle = 'rgba(10,14,34,0.62)'; this.pill(g, px, py, tw + W * 0.06, W * 0.1, W * 0.05); g.fill();
+    g.fillStyle = '#ffd23f'; g.fillText(t1, px + W * 0.03, py + W * 0.05);
+    // store line, bottom
+    g.font = `800 ${Math.round(W * 0.034)}px Nunito, system-ui, sans-serif`;
+    const t2 = 'Free on Google Play and the App Store', tw2 = g.measureText(t2).width;
+    g.fillStyle = 'rgba(10,14,34,0.62)'; this.pill(g, (W - tw2) / 2 - W * 0.04, H - H * 0.075, tw2 + W * 0.08, W * 0.075, W * 0.0375); g.fill();
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.fillText(t2, W / 2, H - H * 0.075 + W * 0.0375); g.textAlign = 'left';
+    // the finish caption, big in the middle
+    if (this.caption) {
+      g.font = `400 ${Math.round(W * 0.13)}px ${disp}`; g.textAlign = 'center';
+      g.lineWidth = W * 0.02; g.strokeStyle = 'rgba(40,20,0,0.85)'; g.strokeText(this.caption, W / 2, H * 0.3, W * 0.9);
+      g.fillStyle = '#ffd23f'; g.fillText(this.caption, W / 2, H * 0.3, W * 0.9); g.textAlign = 'left';
+    }
+  },
+  pill(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); },
+  start() {
+    const mime = this.mime(); if (!mime) return false;
+    try {
+      this.surface(); this.draw(true);
+      const stream = this.cv.captureStream(30);
+      const au = sfx.tapStream && sfx.tapStream();
+      if (au && /opus|mp4a|mp4$/.test(mime)) for (const t of au.getAudioTracks()) stream.addTrack(t);
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3500000 });
+      this.chunks = []; this.ext = /mp4/.test(mime) ? 'mp4' : 'webm';
+      rec.ondataavailable = e => { if (e.data && e.data.size) this.chunks.push(e.data); };
+      rec.onstop = () => {
+        if (this.rec !== rec) return;
+        this.rec = null;
+        const blob = new Blob(this.chunks, { type: mime.split(';')[0] }); this.chunks = [];
+        if (blob.size < 20000) return;
+        this.blob = blob; this.ready((performance.now() - this.started) / 1000);
+      };
+      rec.start(500); this.rec = rec; this.started = performance.now();
+      return true;
+    } catch (e) { this.failed = true; this.rec = null; return false; }
+  },
+  ready(secs) {
+    const b = $('rClip'); b.textContent = this.blob ? '🎬 Share clip' : '📸 Share picture'; b.hidden = false;
+    trackEvent('clip_ready', { kind: this.blob ? this.ext : 'png', secs: Math.round(secs || 0) });
+  },
+  // called every frame: starts near the line, captions the finish, stops after the celebration
+  tick(me) {
+    if (!me || simulating || track.arena || this.done || this.failed || state === 'menu' || state === 'countdown') return;
+    if (!this.rec && !me.finished && state === 'race') {
+      const left = (track.finishIdx - me.idx) * DS, v = Math.max(6, me.v.length());
+      if (left / v < 7 && left > 0) this.start();
+    }
+    if (me.finished && !this.caption) {
+      const place = finishOrder.indexOf(me) + 1;
+      this.caption = me.player ? (place === 1 ? 'WINNER!' : ordinal(place) + '!') : (place === 1 ? me.def.name + ' wins!' : me.def.name + ' ' + ordinal(place));
+    }
+    if (me.finished && raceTime > me.finishTime + 3.5) {
+      this.done = true;
+      if (this.rec) { try { this.rec.stop(); } catch (e) { this.rec = null; } }
+      else { this.draw(true); this.cv.toBlob(b => { if (b) { this.still = b; this.ready(0); } }, 'image/png'); }   // no video here: a picture of the finish instead
+    }
+  },
+  async share() {
+    const blob = this.blob || this.still; if (!blob) return;
+    const ext = this.blob ? this.ext : 'png', name = `marble-mayhem-${Date.now()}.${ext}`;
+    const text = 'Marble Mayhem: Downhill Dash 🏁 Free on Google Play and the App Store https://halfgridgames-ai.github.io/';
+    const P = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? Capacitor.Plugins : null;
+    const note = t => { $('rClipNote').textContent = t; };
+    trackEvent('share_tap', { what: this.blob ? 'clip' : 'picture' });
+    try {
+      if (P && P.Filesystem && P.Share) {
+        const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
+        const out = await P.Filesystem.writeFile({ path: name, data, directory: 'CACHE' });
+        await P.Share.share({ title: 'Marble Mayhem', text, files: [out.uri], dialogTitle: 'Share your clip' });
+        trackEvent('share_done', { what: this.blob ? 'clip' : 'picture' }); return;
+      }
+      const file = new File([blob], name, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text }); trackEvent('share_done', { what: this.blob ? 'clip' : 'picture' }); return;
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      note('Saved to your downloads.'); trackEvent('share_done', { what: 'download' });
+    } catch (e) {
+      if (e && (e.name === 'AbortError' || /cancel/i.test(e.message || ''))) return;
+      note("Couldn't share the clip. Try again.");
+    }
+  },
+};
+$('rClip').addEventListener('click', () => { sfx.ui(); clip.share(); });
 // ---------- watch modes: Name Race (let the marbles decide) and Back a marble ----------
 // Nobody steers: the computer drives every marble and the camera follows the one that matters.
 // Names typed for a Name Race stay on this device (saved locally for next time) and are never sent anywhere.
@@ -6067,7 +6664,7 @@ $('lvQuick').addEventListener('keydown', e => { e.stopPropagation(); if (e.key =
 $('lvQuick').addEventListener('keyup', e => e.stopPropagation());
 
 // headless test hook: run a full race with every marble on autopilot
-window.__dbg = { econ, TRACKS, buildTrack, randomCourse, DS, live: () => ({ marbles, track, state, raceTime, chunks: trackChunks, me: marbles[playerIdx] }),
+window.__dbg = { econ, clip, BIGBALL, league, TRACKS, buildTrack, randomCourse, DS, live: () => ({ marbles, track, state, raceTime, chunks: trackChunks, me: marbles[playerIdx] }),
   items: { dropBanana, launchBee, beeTarget, useItem, raceOrder, giveItem, niceHit },
   career: { gp: () => gp, showPodium, store, page: () => careerPage, reveal: showTrophyReveal, CUPS, paused: () => pause3D } };
 window.__simRace = (ti, maxT = 150, seed) => {
@@ -6100,8 +6697,18 @@ window.__simRace = (ti, maxT = 150, seed) => {
 if (mode === 'survival') selTrack = ARENA_IDX; else if (TRACKS[selTrack].arena) selTrack = 0;
 renderMenu();
 loadTrack(selTrack);
-if (LIVE_URL) setTimeout(() => live.open(), 2600);
-else money.init().then(() => setTimeout(maybeDaily, 600));
+if (challenge) { money.init(); setTimeout(startChallenge, 2600); }   // opened from a friend's Daily Race link: race it straight away
+else if (inviteCode) { money.init(); setTimeout(openInvite, 2600); }   // opened from a friend's room invite link
+else if (LIVE_URL) setTimeout(() => live.open(), 2600);
+else if (firstRace) {
+  // a brand-new player goes straight into an easy race once the splash ends: no menus, no pop-ups first.
+  // The thumb question waits for their second race and the daily reward waits until they reach the menu.
+  selTrack = 0; mode = 'single'; gp = null;
+  document.addEventListener('pointerdown', () => sfx.init(), { once: true, capture: true });
+  const go = () => { window.__afterSplash = null; if (state === 'menu' && firstRace) startRace(); };
+  if (window.__splashDone) setTimeout(go, 50); else { window.__afterSplash = go; setTimeout(go, 6000); }
+  money.init();
+} else money.init().then(() => setTimeout(maybeDaily, 600));
 requestAnimationFrame(frame);
 })();
 </script>
