@@ -77,10 +77,9 @@ Use Safari or Chrome on the phone. Where a site looks cramped, choose
 2. **Ad unit ids (iPhone)**: in `index.html`, the iOS half of `AD_UNITS`, from the new iOS app in AdMob;
    then make `AD_TESTING` false on iPhone too. Also set `APP_STORE_ID` (App Store Connect -> App
    Information -> Apple ID) so the Rate button and rate strip show on iPhone.
-2b. **Firebase (iPhone)**: in the Firebase console add an iOS app with the bundle id above, download
-   `GoogleService-Info.plist`, put it in `ios/App/App/` (and add it to the Xcode target), and
-   remove the `ios.includePlugins` filter in `capacitor.config.json`. Until then the iPhone app
-   runs without analytics.
+2b. **Firebase (iPhone)**: done. `ios/App/App/GoogleService-Info.plist` is in the Xcode target,
+   `@capacitor-firebase/analytics` is in `ios.includePlugins`, and the Podfile adds the plugin's
+   `Analytics` pod (its default `Lite` pod has no Firebase SDK, so analytics would stay silent without it).
 3. **In-app purchases**: App Store Connect -> the app -> **Monetization -> In-App Purchases**.
    Same ids as Play (`PRODUCTS` in `index.html`): `coins_*` as Consumable, everything with `once: true` as Non-Consumable. Each needs a display name, description and a review
    screenshot of the shop. Add them to the first app version when you submit it.
