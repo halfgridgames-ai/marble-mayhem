@@ -6,21 +6,21 @@ import jwt
 KEY_ID, ISSUER, P8 = os.environ['ASC_KEY_ID'], os.environ['ASC_ISSUER_ID'], os.environ['ASC_KEY_P8']
 BUNDLE, VER, STEP = os.environ['BUNDLE'], os.environ['VER'], os.environ.get('STEP', 'status')
 MARKETING = 'https://halfgridgames-ai.github.io'
-EN = ("NEW: Name Race! Type up to 8 names, ask a question, and let the marbles decide 🎉\n"
+EN = ("NEW: Name Race! Type up to 8 names, ask a question, and let the marbles decide\n"
       "NEW: Back a marble: pick one, watch the race, win coins\n"
       "Share your finish as a video clip in one tap\n"
       "Challenge friends to beat your Daily Race time with a link\n"
       "Invite friends to online rooms with a link\n"
       "Photo finishes, a rare giant beach ball, and phone buzz on big hits\n"
       "New marble trails in the shop")
-PT = ("NOVO: Corrida de Nomes! Digite até 8 nomes, faça uma pergunta e deixe as bolinhas decidirem 🎉\n"
+PT = ("NOVO: Corrida de Nomes! Digite até 8 nomes, faça uma pergunta e deixe as bolinhas decidirem\n"
       "NOVO: Aposte numa bolinha: escolha uma, assista à corrida e ganhe moedas\n"
       "Compartilhe sua chegada como vídeo com um toque\n"
       "Desafie amigos a bater seu tempo na Corrida Diária com um link\n"
       "Convide amigos para salas online com um link\n"
       "Photo finish, uma bola de praia gigante rara e vibração nas grandes batidas\n"
       "Novos rastros de bolinhas na loja")
-ES = ("NUEVO: ¡Carrera de Nombres! Escribe hasta 8 nombres, haz una pregunta y deja que las canicas decidan 🎉\n"
+ES = ("NUEVO: ¡Carrera de Nombres! Escribe hasta 8 nombres, haz una pregunta y deja que las canicas decidan\n"
       "NUEVO: Apuesta por una canica: elige una, mira la carrera y gana monedas\n"
       "Comparte tu llegada como video con un toque\n"
       "Reta a tus amigos a superar tu tiempo en la Carrera Diaria con un enlace\n"
