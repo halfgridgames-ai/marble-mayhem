@@ -1,0 +1,23 @@
+# One-off: prepare the App Store version (never submits). Runs only when this branch is pushed.
+name: App Store prep
+on:
+  push:
+    branches: [asc-1.0.20]
+permissions:
+  contents: read
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install pyjwt cryptography
+      - name: Marble Mayhem 1.0.20
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUNDLE: com.halfgridgames.marblemayhem
+          VER: "1.0.20"
+          STEP: prepare   # prepare | status. Submitting needs Boss's own "send them".
+        run: python3 .github/asc/asc_prepare.py
