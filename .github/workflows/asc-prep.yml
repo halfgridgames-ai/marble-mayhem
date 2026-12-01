@@ -19,5 +19,13 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           BUNDLE: com.halfgridgames.marblemayhem
           VER: "1.0.20"
-          STEP: prepare   # prepare | status. Submitting needs Boss's own "send them".
+          STEP: status   # prepared 1 Dec 17:1x UTC
         run: python3 .github/asc/asc_prepare.py
+      - name: Submit Marble Mayhem 1.0.20
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUNDLE: com.halfgridgames.marblemayhem
+          VER: "1.0.20"   # Boss said 1 Dec 19:56 UTC "send them"
+        run: python3 .github/asc/asc_submit_version.py
